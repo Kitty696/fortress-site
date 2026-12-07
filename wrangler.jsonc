@@ -3,6 +3,15 @@
   // Must match the name of the project in Cloudflare.
   "name": "fortress-site",
   "compatibility_date": "2026-12-01",
+  // The addresses the site answers on. Cloudflare creates the DNS record and
+  // certificate for each one. Keep both lines: an address left off this list
+  // is detached from the site on the next deploy.
+  "routes": [
+    { "pattern": "fortressfinances.com", "custom_domain": true },
+    { "pattern": "www.fortressfinances.com", "custom_domain": true }
+  ],
+  // Keeps the project's Cloudflare test address switched on, as it was before.
+  "workers_dev": true,
   "assets": {
     // The folder Cloudflare publishes.
     "directory": "./site",

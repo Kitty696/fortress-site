@@ -15,7 +15,7 @@ The website for fortressfinances.com: 19 static pages, no framework and no build
 
 ## Cloudflare settings
 
-The site runs on Cloudflare (Workers & Pages, project `fortress-site`), connected to this repository. `wrangler.jsonc` tells Cloudflare to publish the `site` folder and to show `site/404.html` for an address that does not exist. No build command is needed.
+The site runs on Cloudflare (Workers & Pages, project `fortress-site`), connected to this repository. `wrangler.jsonc` tells Cloudflare to publish the `site` folder and to show `site/404.html` for an address that does not exist. It also lists the two addresses the site answers on, `fortressfinances.com` and `www.fortressfinances.com`. No build command is needed.
 
 Every push to `main` republishes the site, usually within a minute.
 
@@ -49,4 +49,3 @@ When a page is shared (Messages, WhatsApp, LinkedIn, Facebook, X, Slack), the ca
 - Have the lending pages, Privacy Policy and Website terms reviewed by compliance.
 - Confirm the lender panel figure and the AFCA member number.
 - Send a test enquiry and make a test booking on the live address.
-- Add `www.fortressfinances.com` as a second domain on the project in Cloudflare. Only `fortressfinances.com` is attached, so `www` links do not open.
