@@ -29,6 +29,14 @@ Every push to `main` republishes the site.
 
 `python3 build.py` on its own writes a preview copy to `dist/`, with links ending in `.html` so it opens from a folder.
 
+## Link previews
+
+When a page is shared (Messages, WhatsApp, LinkedIn, Facebook, X, Slack), the card shows that page's title, description and a 1200 x 630 image from `src/assets/og/`. The main pages each have their own image; the legal pages use the home one.
+
+- The wording on each image is the `CARDS` list in `build.py`. After changing it, run `python3 build.py --cards` (needs Chrome and Playwright) and then `python3 build.py --site`.
+- The images are addressed at fortressfinances.com, so they only appear once the domain points at this site. Apps keep old previews for a while; LinkedIn's Post Inspector and Facebook's Sharing Debugger refresh them on request.
+- The browser-tab icon is `src/assets/favicon.svg`, with `src/favicon.ico` and `favicon-96.png` as fallbacks and `apple-touch-icon.png` for phone home screens.
+
 ## Third-party services
 
 - **Enquiry form** posts to Web3Forms (`FORM_KEY` in `build.py`).
@@ -41,3 +49,4 @@ Every push to `main` republishes the site.
 - Have the lending pages, Privacy Policy and Website terms reviewed by compliance.
 - Confirm the lender panel figure and the AFCA member number.
 - Send a test enquiry and make a test booking on the live address.
+- Attach both `fortressfinances.com` and `www.fortressfinances.com` in Cloudflare, since existing links use the `www` address.

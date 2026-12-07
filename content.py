@@ -10,7 +10,7 @@ SERVICES = [
         "blurb": "Acquisition and equity-release facilities for investors holding property across individuals, companies and trusts.",
         "menu": "Acquisitions, equity release, trusts",
         "tags": ["Multi-property", "Trusts and companies", "Equity release"],
-        "meta": "Investment property and portfolio lending structured by Fortress Finances: acquisitions, equity release, trust and company borrowers and cross-collateral reviews.",
+        "meta": "Investment property and portfolio lending from Fortress Finances: acquisitions, equity release, trust and company borrowers, cross-collateral reviews.",
         "lede": "Acquisition and equity-release facilities for investors, structured so the next purchase remains fundable.",
         "intro": [
             "Most portfolios stall on structure, not on appetite. Securities are tied together, entities are mismatched to the debt, and serviceability is spent on the wrong facility. We review the whole position before recommending where a new loan sits.",
@@ -148,7 +148,7 @@ SERVICES = [
         "blurb": "A review of rate, term and structure across one loan or a whole portfolio, including consolidation and equity release.",
         "menu": "Rate, term and structure reviews",
         "tags": ["Rate and term", "Equity release", "Consolidation"],
-        "meta": "Home loan and portfolio refinancing with Fortress Finances: rate and term reviews, equity release, debt consolidation and fixed-rate expiry, with costs set out in writing.",
+        "meta": "Home loan and portfolio refinancing: rate and term reviews, equity release, debt consolidation and fixed-rate expiry, with every cost set out in writing.",
         "lede": "A review of rate, term and structure across one loan or a whole portfolio.",
         "intro": [
             "A refinance is worth doing when the gain exceeds the cost of moving. We compare your current facility against alternatives on our panel and set out the saving, the costs and the break-even point in writing.",

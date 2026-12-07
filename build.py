@@ -3,6 +3,7 @@
 
   python3 build.py --site   the published site, into ./site (clean addresses, headers, sitemap)
   python3 build.py          a preview copy, into ./dist (links end in .html so it opens anywhere)
+  python3 build.py --cards  redraw the link-preview images in src/assets/og (needs Chrome and Playwright)
 """
 import html, json, os, re, shutil, sys
 sys.dont_write_bytecode = True
@@ -264,6 +265,69 @@ def crumbs_ld(crumbs, slug):
     return jsonld({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": items})
 
 
+# Link-preview images: slug -> (headline, small line). Pages not listed use the home card.
+CARDS = {"home": ("Capital, structured.", "Mortgage brokers \u00b7 Sydney")}
+for _s in SERVICES:
+    CARDS[_s["slug"]] = (_s["name"], " \u00b7 ".join(_s["tags"]))
+CARDS.update({
+    "lending": ("What we structure.", "Seven kinds of lending"),
+    "approach": ("How an engagement runs.", "Position \u00b7 Structure \u00b7 Application \u00b7 Settlement"),
+    "calculators": ("Indicative figures, before we speak.", "Equity and repayment calculators"),
+    "about": ("Built once. Built well.", "About the firm"),
+    "faq": ("Questions clients ask first.", "Fees \u00b7 Lenders \u00b7 Documents \u00b7 Timeframes"),
+    "contact": ("Begin with a conversation.", PHONE),
+    "book": ("Book a consultation.", "30 minutes by phone or video"),
+})
+
+
+def build_cards():
+    """Draws each 1200 x 630 link-preview image with Chrome, from the brand fonts and artwork in src/."""
+    from playwright.sync_api import sync_playwright
+    out = os.path.join(SRC, "assets", "og")
+    os.makedirs(out, exist_ok=True)
+    css = """
+@font-face{font-family:"Cormorant Garamond";font-style:normal;font-weight:300 700;src:url(fonts/cormorant-garamond-latin-wght-normal.woff2)}
+@font-face{font-family:"Cormorant Garamond";font-style:italic;font-weight:300 700;src:url(fonts/cormorant-garamond-latin-wght-italic.woff2)}
+@font-face{font-family:"JetBrains Mono";font-weight:100 800;src:url(fonts/jetbrains-mono-latin-wght-normal.woff2)}
+html,body{margin:0;background:#0E1A35}
+.card{position:relative;width:1200px;height:630px;overflow:hidden;display:grid;place-items:center;background:#0E1A35;color:#F5F1E8}
+.card::before{content:"";position:absolute;inset:0;background:url(assets/heraldic-pattern-tile.svg) center/120px;opacity:.08}
+.glow{position:absolute;inset:0;background:radial-gradient(880px 520px at 50% 42%,rgba(31,61,46,.95),transparent 72%)}
+.frame{position:absolute;inset:26px;border:1px solid rgba(201,162,76,.55)}
+.in{position:relative;display:grid;justify-items:center;gap:24px;padding:0 110px;text-align:center}
+.logo{height:128px;width:auto}
+.home .logo{height:286px}
+.stitch{width:150px;height:1px;background:repeating-linear-gradient(90deg,#C9A24C 0 4px,transparent 4px 7px)}
+h1{margin:0;max-width:590px;font:500 80px/1.02 "Cormorant Garamond",serif;letter-spacing:-.015em;text-wrap:balance}
+h1.long{font-size:68px}
+.home h1{max-width:none;font-size:62px;font-style:italic;color:#C9A24C}
+.home .in{gap:30px}
+p{margin:0;font:500 13px/1.4 "JetBrains Mono",monospace;letter-spacing:.2em;text-transform:uppercase;color:#C9A24C;white-space:nowrap}
+"""
+    tmp = os.path.join(SRC, "_card.html")
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome"), args=["--no-sandbox"])
+        page_ = browser.new_page(viewport={"width": 1200, "height": 630})
+        for slug, (head, small) in CARDS.items():
+            home = slug == "home"
+            logo = "logo-stacked-reversed.svg" if home else "logo-horizontal-reversed.svg"
+            long_ = " class=\"long\"" if len(head) > 24 else ""
+            small_html = "" if home else f"<p>{html.escape(small)}</p>"
+            stitch = "" if home else '<span class="stitch"></span>'
+            doc = f"""<!doctype html><meta charset="utf-8"><style>{css}</style>
+<div class="card{' home' if home else ''}"><div class="glow"></div><div class="frame"></div>
+<div class="in"><img class="logo" src="assets/{logo}" alt="">{stitch}<h1{long_}>{t(head)}</h1>{small_html}</div></div>"""
+            with open(tmp, "w", encoding="utf-8") as f:
+                f.write(doc)
+            page_.goto("file://" + tmp)
+            page_.evaluate("document.fonts.ready")
+            page_.wait_for_timeout(150)
+            page_.screenshot(path=os.path.join(out, slug + ".jpg"), type="jpeg", quality=90, clip={"x": 0, "y": 0, "width": 1200, "height": 630})
+        browser.close()
+    os.remove(tmp)
+    print(len(CARDS), "link-preview images ->", os.path.relpath(out, ROOT))
+
+
 PAGES = []
 
 
@@ -271,6 +335,9 @@ def page(slug, title, desc, top, body, current=None, extra_head="", robots=None)
     fname = slug + ".html"
     current = current or fname
     canon = SITE + "/" + ("" if slug == "index" else fname)
+    card = slug if slug in CARDS else "home"
+    card_url = f"{SITE}/assets/og/{card}.jpg"
+    card_alt = html.escape(f"Fortress Finances, mortgage brokers, Sydney: {CARDS[card][0]}" if card != "home" else "Fortress Finances, mortgage brokers, Sydney")
     robots_tag = f'\n<meta name="robots" content="{robots}">' if robots else ""
     doc = f'''<!DOCTYPE html>
 <html lang="en-AU">
@@ -287,11 +354,19 @@ def page(slug, title, desc, top, body, current=None, extra_head="", robots=None)
 <meta property="og:title" content="{html.escape(title)}">
 <meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:url" content="{canon}">
-<meta property="og:image" content="{SITE}/assets/og.png">
+<meta property="og:image" content="{card_url}">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{card_alt}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{html.escape(title)}">
+<meta name="twitter:description" content="{html.escape(desc)}">
+<meta name="twitter:image" content="{card_url}">
+<meta name="twitter:image:alt" content="{card_alt}">
+<link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-96.png" type="image/png" sizes="96x96">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preload" href="fonts/cormorant-garamond-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -659,18 +734,19 @@ def build_home():
 
 {closing()}'''
 
+    site_ld = jsonld({"@context": "https://schema.org", "@type": "WebSite", "name": "Fortress Finances", "alternateName": "Fortress Finances Mortgage Brokers", "url": SITE + "/"})
     org = jsonld({
         "@context": "https://schema.org", "@type": "FinancialService", "name": "Fortress Finances", "legalName": ENTITY,
         "description": "Mortgage brokers structuring residential, construction, SMSF, commercial and asset finance.",
-        "url": SITE + "/", "logo": SITE + "/assets/logo-stacked.svg", "image": SITE + "/assets/og.png",
+        "url": SITE + "/", "logo": SITE + "/assets/logo-stacked.svg", "image": SITE + "/assets/og/home.jpg",
         "telephone": TEL, "email": EMAIL,
         "address": {"@type": "PostalAddress", "streetAddress": ADDR1, "addressLocality": "Sydney", "addressRegion": "NSW", "postalCode": "2000", "addressCountry": "AU"},
         "areaServed": "AU", "openingHours": "Mo-Fr 08:30-18:00",
         "founder": {"@type": "Person", "name": "Evan Misra", "jobTitle": "Managing Director"},
     })
     page("index", "Fortress Finances | Mortgage Brokers Sydney",
-         f"Fortress Finances is a Sydney mortgage brokerage structuring investment, construction, SMSF, refinance, home, commercial and asset finance. Credit Representative {CRN}.",
-         top, body, extra_head=org)
+         f"Sydney mortgage brokers structuring investment, construction, SMSF, refinance, home, commercial and asset finance. Credit Representative {CRN}.",
+         top, body, extra_head=site_ld + "\n" + org)
 
 
 def service_card(s, feature=False):
@@ -720,7 +796,7 @@ def build_lending():
 </section>
 
 {closing()}'''
-    page("lending", "Lending | Fortress Finances",
+    page("lending", "Lending we structure | Fortress Finances",
          "Investment, construction, SMSF, refinancing, home, commercial and asset finance arranged by Fortress Finances, Sydney mortgage brokers.",
          top, body, extra_head=crumbs_ld(crumbs, "lending"))
 
@@ -857,7 +933,7 @@ def build_approach():
 </section>
 
 {closing()}'''
-    page("approach", "Approach | Fortress Finances",
+    page("approach", "How we work | Fortress Finances",
          "How Fortress Finances works: position, structure, application, settlement and review, with every recommendation documented.",
          top, body, extra_head=crumbs_ld(crumbs, "approach"))
 
@@ -941,7 +1017,7 @@ def build_about():
 </section>
 
 {closing()}'''
-    page("about", "About | Fortress Finances",
+    page("about", "About the firm | Fortress Finances",
          "Fortress Finances is a Sydney mortgage brokerage led by Evan Misra, founded for lending that needs structure: SMSF, construction and multi-entity portfolios.",
          top, body, extra_head=crumbs_ld(crumbs, "about"))
 
@@ -969,7 +1045,7 @@ def build_faq():
     allq = [qa for _, items in FAQ_GROUPS for qa in items]
     faq_ld = jsonld({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in allq]})
-    page("faq", "Questions | Fortress Finances",
+    page("faq", "Common questions | Fortress Finances",
          "Answers to common questions about working with Fortress Finances: how we are paid, our lender panel, documents, timeframes and credit files.",
          top, body, extra_head=crumbs_ld(crumbs, "faq") + "\n" + faq_ld)
 
@@ -1051,7 +1127,7 @@ def build_contact():
   </div>
 </section>'''
     page("contact", "Contact | Fortress Finances",
-         f"Contact Fortress Finances, Sydney mortgage brokers: call {PHONE}, email {EMAIL} or send an enquiry. We reply within one business day.",
+         f"Call {PHONE}, email {EMAIL} or send an enquiry to Fortress Finances, Sydney mortgage brokers. We reply within one business day.",
          top, body, extra_head=crumbs_ld(crumbs, "contact"))
 
 
@@ -1189,6 +1265,9 @@ def build_404():
 
 
 def main():
+    if "--cards" in sys.argv:
+        build_cards()
+        return
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)
     os.makedirs(os.path.join(OUT, "css"))
@@ -1197,6 +1276,7 @@ def main():
     shutil.copytree(os.path.join(SRC, "fonts"), os.path.join(OUT, "fonts"))
     shutil.copy(os.path.join(SRC, "site.css"), os.path.join(OUT, "css", "site.css"))
     shutil.copy(os.path.join(SRC, "site.js"), os.path.join(OUT, "js", "site.js"))
+    shutil.copy(os.path.join(SRC, "favicon.ico"), os.path.join(OUT, "favicon.ico"))
     build_home()
     build_lending()
     for s in SERVICES:
