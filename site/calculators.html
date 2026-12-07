@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calculators | Fortress Finances</title>
-<meta name="description" content="Equity position and loan repayment calculators from Fortress Finances. Indicative estimates only, with assumptions stated.">
+<meta name="description" content="Ten calculators from Fortress Finances: borrowing power, stamp duty, repayments, refinancing, equity, investment, construction, asset and commercial lending.">
 <link rel="canonical" href="https://fortressfinances.com/calculators">
 <meta name="theme-color" content="#0E1A35">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_AU">
 <meta property="og:site_name" content="Fortress Finances">
 <meta property="og:title" content="Calculators | Fortress Finances">
-<meta property="og:description" content="Equity position and loan repayment calculators from Fortress Finances. Indicative estimates only, with assumptions stated.">
+<meta property="og:description" content="Ten calculators from Fortress Finances: borrowing power, stamp duty, repayments, refinancing, equity, investment, construction, asset and commercial lending.">
 <meta property="og:url" content="https://fortressfinances.com/calculators">
 <meta property="og:image" content="https://fortressfinances.com/assets/og/calculators.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -20,7 +20,7 @@
 <meta property="og:image:alt" content="Fortress Finances, mortgage brokers, Sydney: Indicative figures, before we speak.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Calculators | Fortress Finances">
-<meta name="twitter:description" content="Equity position and loan repayment calculators from Fortress Finances. Indicative estimates only, with assumptions stated.">
+<meta name="twitter:description" content="Ten calculators from Fortress Finances: borrowing power, stamp duty, repayments, refinancing, equity, investment, construction, asset and commercial lending.">
 <meta name="twitter:image" content="https://fortressfinances.com/assets/og/calculators.jpg">
 <meta name="twitter:image:alt" content="Fortress Finances, mortgage brokers, Sydney: Indicative figures, before we speak.">
 <link rel="icon" href="favicon.ico" sizes="48x48">
@@ -65,7 +65,7 @@
     <nav aria-label="Breadcrumb"><ol class="crumbs"><li><a href="./">Home</a></li><li aria-current="page">Calculators</li></ol></nav>
     <h1>Indicative figures, before we speak.</h1>
     <span class="stitch" aria-hidden="true"></span>
-    <p class="lede">Two calculations for an early view of your position. Neither replaces a lender’s assessment.</p>
+    <p class="lede">Ten calculators for an early view of your position. Each states its assumptions, and none replaces a lender’s assessment.</p>
   </div>
 </section>
 </div>
@@ -131,91 +131,98 @@
 </dialog>
 
 <main id="main">
-<section class="section calc on-dark" style="padding-top:clamp(40px,5vw,64px)">
+<section class="section">
   <div class="wrap">
-    <div class="tabs" role="tablist" aria-label="Calculators" style="margin-top:0">
-      <button type="button" role="tab" id="tab-equity" aria-controls="panel-equity" aria-selected="true">Equity position</button>
-      <button type="button" role="tab" id="tab-repay" aria-controls="panel-repay" aria-selected="false" tabindex="-1">Repayments</button>
+    <div class="head">
+      <p class="eyebrow">Before you buy</p>
+      <h2>Work out the budget first.</h2>
+      <span class="stitch" aria-hidden="true"></span>
     </div>
-    <div class="calc__panel" role="tabpanel" id="panel-equity" aria-labelledby="tab-equity">
-      <div class="calc__inputs">
-        <p class="sample">Example figures shown. Replace them with your own.</p>
-        <div class="field field--full">
-          <label for="eq-value">Property value</label>
-          <div class="affix"><span aria-hidden="true">$</span><input id="eq-value" type="text" inputmode="numeric" autocomplete="off" value="1,200,000"></div>
-        </div>
-        <div class="field field--full">
-          <label for="eq-balance">Current loan balance</label>
-          <div class="affix"><span aria-hidden="true">$</span><input id="eq-balance" type="text" inputmode="numeric" autocomplete="off" value="620,000"></div>
-        </div>
-        <div class="field field--full">
-          <label for="eq-lvr">Lending ratio to test</label>
-          <select id="eq-lvr">
-            <option value="60">60% of value</option>
-            <option value="70">70% of value</option>
-            <option value="80" selected>80% of value</option>
-            <option value="90">90% of value</option>
-          </select>
-        </div>
-      </div>
-      <div class="result" aria-live="polite">
-        <p class="label">Indicative usable equity</p>
-        <strong class="result__figure" id="eq-usable">$340,000</strong>
-        <span class="result__unit" id="eq-unit">at 80% of the property value</span>
-        <p class="result__msg" id="eq-msg" hidden></p>
-        <div class="bar" aria-hidden="true"><i class="bar__loan" id="eq-bar-loan" style="width:51.7%"></i><i class="bar__usable" id="eq-bar-usable" style="width:28.3%"></i></div>
-        <ul class="key" aria-hidden="true"><li>Current loan</li><li>Usable equity</li><li>Retained in the property</li></ul>
-        <dl>
-          <div><dt>Current loan-to-value ratio</dt><dd id="eq-current">51.7%</dd></div>
-          <div><dt>Total equity</dt><dd id="eq-total">$580,000</dd></div>
-        </dl>
-        <a class="btn btn--gold result__cta" href="contact#enquiry" data-figures="equity">Send these figures with an enquiry</a>
-      </div>
+    <div class="cards">
+      <a class="card" href="borrowing-power-calculator">
+        <h3>Borrowing power</h3>
+        <p>An estimate of what you may be able to borrow, from income, expenses and existing debts.</p>
+        <ul class="tags"><li>Income</li><li>Expenses</li><li>Buffer</li></ul>
+        <span class="card__go">Open <svg class="icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></span>
+      </a><a class="card" href="stamp-duty-calculator">
+        <h3>Stamp duty and upfront costs</h3>
+        <p>Transfer duty by state, plus the deposit and other costs you need to complete a purchase.</p>
+        <ul class="tags"><li>Transfer duty</li><li>Deposit</li><li>By state</li></ul>
+        <span class="card__go">Open <svg class="icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></span>
+      </a><a class="card" href="repayment-calculator">
+        <h3>Repayments</h3>
+        <p>Repayments at a rate you choose, on principal and interest or interest only.</p>
+        <ul class="tags"><li>Principal and interest</li><li>Interest only</li></ul>
+        <span class="card__go">Open <svg class="icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></span>
+      </a>
     </div>
-    <div class="calc__panel" role="tabpanel" id="panel-repay" aria-labelledby="tab-repay" hidden>
-      <div class="calc__inputs">
-        <p class="sample">Example figures shown. Replace them with your own.</p>
-        <div class="field field--full">
-          <label for="rp-amount">Loan amount</label>
-          <div class="affix"><span aria-hidden="true">$</span><input id="rp-amount" type="text" inputmode="numeric" autocomplete="off" value="750,000"></div>
-        </div>
-        <div class="field">
-          <label for="rp-rate">Your assumed rate</label>
-          <div class="affix"><input id="rp-rate" type="text" inputmode="decimal" autocomplete="off" value="6.50"><span class="after" aria-hidden="true">% p.a.</span></div>
-        </div>
-        <div class="field">
-          <label for="rp-term" id="rp-term-label">Loan term</label>
-          <div class="affix"><input id="rp-term" type="text" inputmode="numeric" autocomplete="off" value="30"><span class="after" aria-hidden="true">years</span></div>
-        </div>
-        <div class="field">
-          <label for="rp-type">Repayment type</label>
-          <select id="rp-type">
-            <option value="pi" selected>Principal and interest</option>
-            <option value="io">Interest only</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="rp-freq">Frequency</label>
-          <select id="rp-freq">
-            <option value="12" selected>Monthly</option>
-            <option value="26">Fortnightly</option>
-            <option value="52">Weekly</option>
-          </select>
-        </div>
-      </div>
-      <div class="result" aria-live="polite">
-        <p class="label">Indicative repayment</p>
-        <strong class="result__figure" id="rp-pay">$4,741</strong>
-        <span class="result__unit" id="rp-unit">per month, principal and interest</span>
-        <p class="result__msg" id="rp-msg" hidden></p>
-        <dl>
-          <div><dt id="rp-a-label">Total interest over the term</dt><dd id="rp-a">$956,584</dd></div>
-          <div><dt id="rp-b-label">Total repaid</dt><dd id="rp-b">$1,706,584</dd></div>
-        </dl>
-        <a class="btn btn--gold result__cta" href="contact#enquiry" data-figures="repay">Send these figures with an enquiry</a>
-      </div>
+  </div>
+</section>
+
+<section class="section section--paper">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Managing a loan</p>
+      <h2>Test a change before you make it.</h2>
+      <span class="stitch" aria-hidden="true"></span>
     </div>
-    <div class="calc__terms"><p>Results are estimates for illustration only. They are not a quote, a loan offer or a pre-qualification, and they do not take your objectives, financial situation or needs into account. The terms of any loan are set out in the lender’s credit contract.</p><p>Equity position: usable equity is the property value multiplied by the lending ratio, less the current loan balance. The amount a lender will advance depends on its own valuation, its lending criteria and your capacity to service the loan. Lenders mortgage insurance may apply above 80%.</p><p>Repayments: the rate is your own assumption and is not a rate offered by any lender. Estimates assume the rate stays constant for the whole period, interest is charged each repayment period at the annual rate divided by the number of repayments in a year, and no fees or charges apply. Interest-only estimates assume no principal is repaid during the period.</p></div>
+    <div class="cards">
+      <a class="card" href="extra-repayments-calculator">
+        <h3>Extra repayments and offset</h3>
+        <p>Interest and time saved by paying extra, paying a lump sum or using an offset account.</p>
+        <ul class="tags"><li>Extra repayments</li><li>Lump sum</li><li>Offset</li></ul>
+        <span class="card__go">Open <svg class="icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></span>
+      </a><a class="card" href="refinance-calculator">
+        <h3>Refinance comparison</h3>
+        <p>Your current loan against a new rate, with switching costs and the time to break even.</p>
+        <ul class="tags"><li>Rate change</li><li>Switching costs</li><li>Break-even</li></ul>
+        <span class="card__go">Open <svg class="icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></span>
+      </a><a class="card" href="equity-calculator">
+        <h3>Equity position</h3>
+        <p>The usable equity in a property you own, at the lending ratio you choose.</p>
+        <ul class="tags"><li>Usable equity</li><li>Loan-to-value</li></ul>
+        <span class="card__go">Open <svg class="icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Investors and specialist lending</p>
+      <h2>Figures for the lending we are asked about most.</h2>
+      <span class="stitch" aria-hidden="true"></span>
+    </div>
+    <div class="cards cards--4">
+      <a class="card" href="investment-property-calculator">
+        <h3>Investment property</h3>
+        <p>Rental yield and before-tax cash flow on a purchase, after repayments and running costs.</p>
+        <ul class="tags"><li>Rental yield</li><li>Cash flow</li></ul>
+        <span class="card__go">Open <svg class="icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></span>
+      </a><a class="card" href="construction-interest-calculator">
+        <h3>Construction interest</h3>
+        <p>Interest during a build, charged on what has been drawn as each stage is paid.</p>
+        <ul class="tags"><li>Progress payments</li><li>Interest during the build</li></ul>
+        <span class="card__go">Open <svg class="icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></span>
+      </a><a class="card" href="asset-finance-calculator">
+        <h3>Asset finance</h3>
+        <p>Repayments on a vehicle or equipment, with a balloon payment at the end if you want one.</p>
+        <ul class="tags"><li>Vehicles</li><li>Equipment</li><li>Balloon</li></ul>
+        <span class="card__go">Open <svg class="icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></span>
+      </a><a class="card" href="commercial-serviceability-calculator">
+        <h3>Commercial serviceability</h3>
+        <p>Interest cover and debt service cover on a commercial loan, and the loan the income supports.</p>
+        <ul class="tags"><li>Interest cover</li><li>Debt service cover</li></ul>
+        <span class="card__go">Open <svg class="icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="wrap">
+    <p class="meta">Results are estimates for illustration only. They are not a quote, a loan offer or a pre-qualification, and they do not take your objectives, financial situation or needs into account. The terms of any loan are set out in the lender’s credit contract.</p>
   </div>
 </section>
 

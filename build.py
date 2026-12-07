@@ -8,6 +8,7 @@
 import html, json, os, re, shutil, sys
 sys.dont_write_bytecode = True
 from content import SERVICES, STEPS, USPS, VALUES, FAQ_GROUPS, HOME_FAQS
+from calcs import CALCS, GROUPS
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PRETTY = "--site" in sys.argv
@@ -272,12 +273,14 @@ for _s in SERVICES:
 CARDS.update({
     "lending": ("What we structure.", "Seven kinds of lending"),
     "approach": ("How an engagement runs.", "Position \u00b7 Structure \u00b7 Application \u00b7 Settlement"),
-    "calculators": ("Indicative figures, before we speak.", "Equity and repayment calculators"),
+    "calculators": ("Indicative figures, before we speak.", "Ten calculators"),
     "about": ("Built once. Built well.", "About the firm"),
     "faq": ("Questions clients ask first.", "Fees \u00b7 Lenders \u00b7 Documents \u00b7 Timeframes"),
     "contact": ("Begin with a conversation.", PHONE),
     "book": ("Book a consultation.", "30 minutes by phone or video"),
 })
+for _c in CALCS:
+    CARDS[_c["slug"]] = (_c["name"], "Calculator \u00b7 indicative figures")
 
 
 def build_cards():
@@ -337,15 +340,18 @@ REDIRECTS = """/services /lending 301
 /services/construction-loans /construction-finance 301
 /services/* /lending 301
 /team /about 301
+/calculators/borrowing-power /borrowing-power-calculator 301
+/calculators/loan-repayment /repayment-calculator 301
+/calculators/stamp-duty /stamp-duty-calculator 301
 /calculators/* /calculators 301
-/resources/loan-calculator /calculators 301
+/resources/loan-calculator /repayment-calculator 301
 /security-privacy /privacy-policy 301
 """
 
 PAGES = []
 
 
-def page(slug, title, desc, top, body, current=None, extra_head="", robots=None):
+def page(slug, title, desc, top, body, current=None, extra_head="", robots=None, scripts=""):
     fname = slug + ".html"
     current = current or fname
     canon = SITE + "/" + ("" if slug == "index" else fname)
@@ -402,7 +408,7 @@ def page(slug, title, desc, top, body, current=None, extra_head="", robots=None)
 </main>
 
 {footer()}
-<script src="js/site.js" defer></script>
+<script src="js/site.js" defer></script>{scripts}
 </body>
 </html>
 '''
@@ -705,7 +711,7 @@ def build_home():
         {STITCH}
         <p class="lede">An early view of the equity in a property you own. It does not replace a lender&rsquo;s assessment.</p>
       </div>
-      <a class="link" href="calculators.html#panel-repay">Open the repayment calculator {ARROW}</a>
+      <a class="link" href="calculators.html">All ten calculators {ARROW}</a>
     </div>
     <div class="calc__panel">
       {calc_equity()}
@@ -815,6 +821,14 @@ def build_lending():
          top, body, extra_head=crumbs_ld(crumbs, "lending"))
 
 
+# The calculator each lending page points to
+SERVICE_CALC = {
+    "investment-lending": "investment-property-calculator", "construction-finance": "construction-interest-calculator",
+    "smsf-lending": "repayment-calculator", "refinancing": "refinance-calculator", "home-loans": "borrowing-power-calculator",
+    "commercial-lending": "commercial-serviceability-calculator", "asset-finance": "asset-finance-calculator",
+}
+
+
 def build_service(s):
     crumbs = [("lending.html", "Lending"), (None, s["name"])]
     top = phero(crumbs, s["name"], s["lede"], enquiry=s["enquiry"])
@@ -824,6 +838,7 @@ def build_service(s):
     note = f'<p class="callout">{t(s["note"])}</p>' if s.get("note") else ""
     docs = "".join(f"<li>{t(x)}</li>" for x in s["documents"])
     related = "".join(service_card(BY_SLUG[r]) for r in s["related"])
+    calc = next(c for c in CALCS if c["slug"] == SERVICE_CALC[s["slug"]])
     short = "SMSF lending" if s["slug"] == "smsf-lending" else s["short"].lower()
     body = f'''<section class="section">
   <div class="wrap split">
@@ -862,6 +877,11 @@ def build_service(s):
         <a class="btn btn--gold btn--block" {BOOK_ATTR}>Book a consultation</a>
         <a class="link" href="contact.html#enquiry" data-enquiry="{s["enquiry"]}">Send an enquiry {ARROW}</a>
       </div>
+      <a class="toolcard" href="{calc["slug"]}.html">
+        <span class="label">Calculator</span>
+        <strong>{t(calc["name"])}</strong>
+        <span>{t(calc["blurb"])}</span>
+      </a>
       <nav class="toc" aria-label="On this page">
         <p class="label">On this page</p>
         <ul>
@@ -952,29 +972,77 @@ def build_approach():
          top, body, extra_head=crumbs_ld(crumbs, "approach"))
 
 
+def calc_card(c):
+    tags = "".join(f"<li>{t(x)}</li>" for x in c["tags"])
+    return f'''<a class="card" href="{c["slug"]}.html">
+        <h3>{t(c["name"])}</h3>
+        <p>{t(c["blurb"])}</p>
+        <ul class="tags">{tags}</ul>
+        <span class="card__go">Open {ARROW}</span>
+      </a>'''
+
+
 def build_calculators():
+    """The calculators page (a card for each one), then a page for each calculator."""
     crumbs = [(None, "Calculators")]
-    top = phero(crumbs, "Indicative figures, before we speak.", "Two calculations for an early view of your position. Neither replaces a lender's assessment.", actions=False)
-    body = f'''<section class="section calc on-dark" style="padding-top:clamp(40px,5vw,64px)">
+    top = phero(crumbs, "Indicative figures, before we speak.", "Ten calculators for an early view of your position. Each states its assumptions, and none replaces a lender's assessment.", actions=False)
+    sections = ""
+    for n, (gid, title, sub) in enumerate(GROUPS):
+        group = [c for c in CALCS if c["group"] == gid]
+        cols = " cards--4" if len(group) == 4 else ""
+        sections += f'''<section class="section{" section--paper" if n % 2 else ""}">
   <div class="wrap">
-    <div class="tabs" role="tablist" aria-label="Calculators" style="margin-top:0">
-      <button type="button" role="tab" id="tab-equity" aria-controls="panel-equity" aria-selected="true">Equity position</button>
-      <button type="button" role="tab" id="tab-repay" aria-controls="panel-repay" aria-selected="false" tabindex="-1">Repayments</button>
+    <div class="head">
+      <p class="eyebrow">{t(title)}</p>
+      <h2>{t(sub)}</h2>
+      {STITCH}
     </div>
-    <div class="calc__panel" role="tabpanel" id="panel-equity" aria-labelledby="tab-equity">
-      {calc_equity()}
+    <div class="cards{cols}">
+      {"".join(calc_card(c) for c in group)}
     </div>
-    <div class="calc__panel" role="tabpanel" id="panel-repay" aria-labelledby="tab-repay" hidden>
-      {calc_repay()}
-    </div>
-    <div class="calc__terms">{CALC_TERMS_GEN}{CALC_TERMS_EQ}{CALC_TERMS_RP}</div>
+  </div>
+</section>
+
+'''
+    body = sections + f'''<section class="section section--tight">
+  <div class="wrap">
+    <p class="meta">{CALC_TERMS_GEN[3:-4]}</p>
   </div>
 </section>
 
 {closing()}'''
     page("calculators", "Calculators | Fortress Finances",
-         "Equity position and loan repayment calculators from Fortress Finances. Indicative estimates only, with assumptions stated.",
+         "Ten calculators from Fortress Finances: borrowing power, stamp duty, repayments, refinancing, equity, investment, construction, asset and commercial lending.",
          top, body, extra_head=crumbs_ld(crumbs, "calculators"))
+
+    for c in CALCS:
+        crumbs = [("calculators.html", "Calculators"), (None, c["name"])]
+        top = phero(crumbs, c["h1"], c["lede"], actions=False)
+        if c["slug"] == "equity-calculator":
+            panel, terms, scripts = f'<div class="calc__panel" style="margin-top:0">{calc_equity()}</div>', CALC_TERMS_GEN + CALC_TERMS_EQ, ""
+        elif c["slug"] == "repayment-calculator":
+            panel, terms, scripts = f'<div class="calc__panel" style="margin-top:0">{calc_repay()}</div>', CALC_TERMS_GEN + CALC_TERMS_RP, ""
+        else:
+            panel, terms = c["html"], CALC_TERMS_GEN + "".join(f"<p>{x}</p>" for x in c["terms"])
+            scripts = '\n<script src="js/calc.js" defer></script>'
+        others = "".join(f'<li><a class="link" href="{o["slug"]}.html">{t(o["name"])}</a></li>' for o in CALCS if o is not c)
+        body = f'''<section class="section calc on-dark" style="padding-top:clamp(40px,5vw,64px)">
+  <div class="wrap">
+    {panel}
+    <div class="calc__terms">{terms}</div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="wrap">
+    <p class="eyebrow">Other calculators</p>
+    <ul class="toollinks">{others}</ul>
+  </div>
+</section>
+
+{closing()}'''
+        page(c["slug"], f'{c["name"]} calculator | Fortress Finances', c["meta"], top, body, current="calculators.html",
+             extra_head=crumbs_ld(crumbs, c["slug"]), scripts=scripts)
 
 
 def build_about():
@@ -1290,6 +1358,7 @@ def main():
     shutil.copytree(os.path.join(SRC, "fonts"), os.path.join(OUT, "fonts"))
     shutil.copy(os.path.join(SRC, "site.css"), os.path.join(OUT, "css", "site.css"))
     shutil.copy(os.path.join(SRC, "site.js"), os.path.join(OUT, "js", "site.js"))
+    shutil.copy(os.path.join(SRC, "calc.js"), os.path.join(OUT, "js", "calc.js"))
     shutil.copy(os.path.join(SRC, "favicon.ico"), os.path.join(OUT, "favicon.ico"))
     build_home()
     build_lending()

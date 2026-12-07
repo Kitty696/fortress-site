@@ -6,6 +6,9 @@
 /services/construction-loans /construction-finance 301
 /services/* /lending 301
 /team /about 301
+/calculators/borrowing-power /borrowing-power-calculator 301
+/calculators/loan-repayment /repayment-calculator 301
+/calculators/stamp-duty /stamp-duty-calculator 301
 /calculators/* /calculators 301
-/resources/loan-calculator /calculators 301
+/resources/loan-calculator /repayment-calculator 301
 /security-privacy /privacy-policy 301
