@@ -1,0 +1,12 @@
+// Cloudflare settings for this site. Cloudflare reads this file on every deploy.
+{
+  // Must match the name of the project in Cloudflare.
+  "name": "fortress-site",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    // The folder Cloudflare publishes.
+    "directory": "./site",
+    // An address that does not exist shows site/404.html.
+    "not_found_handling": "404-page"
+  }
+}

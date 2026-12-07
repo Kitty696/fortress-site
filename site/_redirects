@@ -1,0 +1,11 @@
+/services /lending 301
+/services/first-home-buyers /home-loans 301
+/services/investment-property /investment-lending 301
+/services/refinancing /refinancing 301
+/services/commercial-loans /commercial-lending 301
+/services/construction-loans /construction-finance 301
+/services/* /lending 301
+/team /about 301
+/calculators/* /calculators 301
+/resources/loan-calculator /calculators 301
+/security-privacy /privacy-policy 301

@@ -9,17 +9,17 @@ The website for fortressfinances.com: 19 static pages, no framework and no build
 | `site/` | The published website. Cloudflare serves this folder as it is. |
 | `content.py` | The words: lending pages, questions, process steps, values. |
 | `build.py` | The page templates and the business details (phone, email, address, licence numbers, Calendly link). |
+| `wrangler.jsonc` | Cloudflare's settings for the site. |
 | `src/site.css`, `src/site.js` | Styling and behaviour. |
 | `src/assets/`, `src/fonts/` | Logos, brand elements and the three brand typefaces. |
 
-## Cloudflare Pages settings
+## Cloudflare settings
 
-- Framework preset: **None**
-- Build command: leave empty
-- Build output directory: **site**
-- Production branch: **main**
+The site runs on Cloudflare (Workers & Pages, project `fortress-site`), connected to this repository. `wrangler.jsonc` tells Cloudflare to publish the `site` folder and to show `site/404.html` for an address that does not exist. No build command is needed.
 
-Every push to `main` republishes the site.
+Every push to `main` republishes the site, usually within a minute.
+
+`site/_redirects` sends addresses from the previous website (for example `/services/refinancing` and `/team`) to the matching page here. The list is `REDIRECTS` in `build.py`.
 
 ## Changing something
 
@@ -49,4 +49,4 @@ When a page is shared (Messages, WhatsApp, LinkedIn, Facebook, X, Slack), the ca
 - Have the lending pages, Privacy Policy and Website terms reviewed by compliance.
 - Confirm the lender panel figure and the AFCA member number.
 - Send a test enquiry and make a test booking on the live address.
-- Attach both `fortressfinances.com` and `www.fortressfinances.com` in Cloudflare, since existing links use the `www` address.
+- Add `www.fortressfinances.com` as a second domain on the project in Cloudflare. Only `fortressfinances.com` is attached, so `www` links do not open.

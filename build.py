@@ -328,6 +328,20 @@ p{margin:0;font:500 13px/1.4 "JetBrains Mono",monospace;letter-spacing:.2em;text
     print(len(CARDS), "link-preview images ->", os.path.relpath(out, ROOT))
 
 
+# Addresses from the previous website that people or search results may still follow.
+REDIRECTS = """/services /lending 301
+/services/first-home-buyers /home-loans 301
+/services/investment-property /investment-lending 301
+/services/refinancing /refinancing 301
+/services/commercial-loans /commercial-lending 301
+/services/construction-loans /construction-finance 301
+/services/* /lending 301
+/team /about 301
+/calculators/* /calculators 301
+/resources/loan-calculator /calculators 301
+/security-privacy /privacy-policy 301
+"""
+
 PAGES = []
 
 
@@ -1297,6 +1311,8 @@ def main():
     if PRETTY:
         with open(os.path.join(OUT, "_headers"), "w") as f:
             f.write(HEADERS)
+        with open(os.path.join(OUT, "_redirects"), "w") as f:
+            f.write(REDIRECTS)
     print(len(PAGES), "pages ->", os.path.relpath(OUT, ROOT))
 
 
