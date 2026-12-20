@@ -116,6 +116,7 @@ def masthead(current):
     {nav(current, "Primary")}
     <div class="masthead__cta">
       <a class="tel" href="tel:{TEL}">{PHONE}</a>
+      <a class="btn btn--line btn--small" href="https://partners.fortressfinances.com/">Partner login</a>
       <a class="btn btn--gold btn--small" {BOOK_ATTR}>Book a consultation</a>
     </div>
     <button class="menu-btn" type="button" data-dialog="menu" aria-haspopup="dialog">{MENU}<span class="sr-only">Open menu</span></button>
@@ -157,6 +158,7 @@ def chrome(current):
       <a class="tel" href="tel:{TEL}">{PHONE}</a>
       <a class="tel" href="mailto:{EMAIL}">{EMAIL}</a>
       <a class="btn btn--gold btn--block" {BOOK_ATTR}>Book a consultation</a>
+      <a class="btn btn--line btn--block" href="https://partners.fortressfinances.com/">Partner login</a>
     </div>
   </div>
 </dialog>
