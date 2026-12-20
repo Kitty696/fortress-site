@@ -175,7 +175,7 @@ def chrome(current):
 
 def footer():
     lending = "".join(f'<li><a href="{s["slug"]}.html">{t(s["short"])}</a></li>' for s in SERVICES)
-    firm = "".join(f'<li><a href="{h}">{n}</a></li>' for h, n in NAV) + '<li><a href="book.html">Book a consultation</a></li>'
+    firm = "".join(f'<li><a href="{h}">{n}</a></li>' for h, n in NAV) + '<li><a href="book.html">Book a consultation</a></li><li><a href="https://partners.fortressfinances.com/">Partner login</a></li>'
     return f'''<footer class="footer on-dark">
   <div class="wrap">
     <div class="footer__top">
