@@ -461,6 +461,6 @@ dialog::backdrop{background:rgba(14,26,53,.6)}
   .drawer .sub{grid-template-columns:minmax(0,1fr)}
 }
 
-/* Room for the Partner login button: between the small-screen menu and wide screens, the header spacing is tighter, and up to 1360px it drops its phone number (still in the menu, footer and booking bar). */
+/* Room for the Partner login button: from 1141px up the header spacing is tighter, and up to 1360px the logo is a little smaller so the phone number still fits. */
 @media (min-width:1141px){.masthead__in{gap:22px}.masthead__cta{gap:14px}.masthead .nav ul{gap:22px}}
-@media (min-width:1141px) and (max-width:1360px){.masthead .tel{display:none}}
+@media (min-width:1141px) and (max-width:1360px){.masthead__in{gap:18px}.masthead .brand img{height:68px}.masthead .nav ul{gap:16px}.masthead__cta{gap:12px}.masthead__cta .btn--small{padding:0 16px}}
