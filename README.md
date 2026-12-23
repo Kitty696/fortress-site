@@ -9,6 +9,7 @@ The website for fortressfinances.com: 19 static pages, no framework and no build
 | `site/` | The published website. Cloudflare serves this folder as it is. |
 | `content.py` | The words: lending pages, questions, process steps, values. |
 | `build.py` | The page templates and the business details (phone, email, address, licence numbers, Calendly link). |
+| `calcs.py` | The calculators: questions, results and assumptions. |
 | `wrangler.jsonc` | Cloudflare's settings for the site. |
 | `src/site.css`, `src/site.js` | Styling and behaviour. |
 | `src/assets/`, `src/fonts/` | Logos, brand elements and the three brand typefaces. |
@@ -28,6 +29,16 @@ Every push to `main` republishes the site, usually within a minute.
 3. Commit and push.
 
 `python3 build.py` on its own writes a preview copy to `dist/`, with links ending in `.html` so it opens from a folder.
+
+## Calculators
+
+The site has ten calculators, each on its own page, listed on `/calculators`.
+
+- `calcs.py` sets what each calculator asks, what it shows, and the assumptions printed under it.
+- `src/calc.js` does the arithmetic. The figures that change over time are at the top of that file, each with its source: the transfer duty tables for each state, the income tax rates, and the 3 point lending buffer.
+- **Review those figures each July.** New South Wales indexes its duty thresholds every 1 July, and tax rates and other states' duty rates change with budgets. After a change, update the figures, update `DUTY_CHECKED` in `calcs.py`, and run `python3 build.py --site`.
+- The ACT is not calculated. It sets separate owner-occupier and investor rates and revises them each July, so the page points people to the ACT Revenue Office.
+- The equity and repayment calculators are older and live in `build.py` and `src/site.js`.
 
 ## Link previews
 
