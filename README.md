@@ -1,6 +1,6 @@
 # Fortress Finances website
 
-The website for fortressfinances.com: 19 static pages, no framework and no build step on the host.
+The website for fortressfinances.com: 45 static pages, no framework and no build step on the host.
 
 ## What is in here
 
@@ -8,6 +8,7 @@ The website for fortressfinances.com: 19 static pages, no framework and no build
 | --- | --- |
 | `site/` | The published website. Cloudflare serves this folder as it is. |
 | `content.py` | The words: lending pages, questions, process steps, values. |
+| `more.py` | The words for the specialist lending pages, location pages and guides, their search titles, and the photo descriptions. |
 | `build.py` | The page templates and the business details (phone, email, address, licence numbers, Calendly link). |
 | `calcs.py` | The calculators: questions, results and assumptions. |
 | `wrangler.jsonc` | Cloudflare's settings for the site. |
@@ -40,6 +41,14 @@ The site has ten calculators, each on its own page, listed on `/calculators`.
 - The ACT is not calculated. It sets separate owner-occupier and investor rates and revises them each July, so the page points people to the ACT Revenue Office.
 - The equity and repayment calculators are older and live in `build.py` and `src/site.js`.
 
+## Specialist pages, locations and guides
+
+These live in `more.py`. Several state government thresholds, scheme caps and dates, each with its official source linked at the foot of the page.
+
+- **Review them each July and after each federal or state budget.** Update the figures, then `CHECKED` in `more.py` and `UPDATED` in `build.py` (the date given to search engines), and rebuild.
+- The SMSF pages follow the borrowing rules that apply from 10 August 2026: new arrangements to buy real property are limited to business real property.
+- Photographs are in `src/assets/photo/`, 640 and 1200 pixels wide. They were generated for the brand and do not show real places or clients.
+
 ## Link previews
 
 When a page is shared (Messages, WhatsApp, LinkedIn, Facebook, X, Slack), the card shows that page's title, description and a 1200 x 630 image from `src/assets/og/`. The main pages each have their own image; the legal pages use the home one.
@@ -57,6 +66,6 @@ When a page is shared (Messages, WhatsApp, LinkedIn, Facebook, X, Slack), the ca
 ## Before launch
 
 - Confirm with Vault that Credit Representative 570448 covers Fortress Finances Brokerage Pty Ltd.
-- Have the lending pages, Privacy Policy and Website terms reviewed by compliance.
+- Have the lending, location and guide pages, Privacy Policy and Website terms reviewed by compliance.
 - Confirm the lender panel figure and the AFCA member number.
 - Send a test enquiry and make a test booking on the live address.

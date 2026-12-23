@@ -27,6 +27,7 @@ SERVICES = [
             ("Loan-to-value ratio", "Most lenders price and approve investment loans by the ratio of the loan to the property value. Above 80%, lenders mortgage insurance usually applies."),
             ("Repayment type", "Interest-only periods lower repayments for a time but do not reduce the debt, and total interest is higher over the life of the loan."),
             ("Security", "Whether properties are cross-collateralised or held as stand-alone securities affects your ability to sell, refinance or release equity later."),
+            ("Tax changes from 1 July 2027", "Negative gearing for residential property will be limited to new builds, with an exemption for properties held at 7.30pm on 12 May 2026, and the capital gains tax discount will change. Ask your accountant how this affects a purchase before you settle on the debt."),
             ("Ownership", "Who borrows and who owns has tax and asset-protection consequences. That advice comes from your accountant and solicitor; we structure the lending to fit it."),
         ],
         "documents": [
@@ -99,19 +100,20 @@ SERVICES = [
         "short": "SMSF lending",
         "tab": "SMSF property",
         "enquiry": "SMSF lending",
-        "blurb": "Limited recourse borrowing for residential and commercial property held in a self-managed super fund.",
+        "blurb": "Limited recourse borrowing for business property held in a self-managed super fund, and refinancing of existing SMSF loans.",
         "menu": "Limited recourse borrowing",
-        "tags": ["Limited recourse", "Residential", "Commercial"],
-        "meta": "SMSF loans arranged by Fortress Finances: limited recourse borrowing for residential and commercial property, including refinance of existing SMSF loans.",
-        "lede": "Limited recourse borrowing for residential and commercial property held in a self-managed super fund.",
+        "tags": ["Limited recourse", "Business property", "Refinance"],
+        "meta": "SMSF loans for business real property and refinancing of existing SMSF loans, under the borrowing rules that apply from 10 August 2026.",
+        "lede": "Limited recourse borrowing for business property, and refinancing of loans a fund already holds.",
         "intro": [
             "A self-managed super fund can borrow to acquire property only under a limited recourse borrowing arrangement. The property is held in a separate holding trust, and the lender's recourse is limited to that asset.",
+            "The rules changed on 10 August 2026. New arrangements to buy real property can be used only for business real property, which generally means property used wholly and exclusively in a business. Arrangements entered into before that date, and purchases under contracts exchanged before it, are not affected and can be refinanced.",
             "Fewer lenders offer these loans, and each applies its own policy on fund balance, liquidity and contributions. We arrange the lending. Whether an SMSF or a geared property suits you is a matter for your licensed financial adviser and accountant.",
         ],
         "scenarios": [
-            ("Residential investment purchase", "A loan to the fund for a residential investment property, with the holding trust established before the contract is signed."),
+            ("Refinance of an existing SMSF loan", "Moving a loan the fund entered into before 10 August 2026, residential or commercial, to a lender with terms better suited to the fund."),
             ("Commercial premises", "Finance for business premises held by the fund, including premises leased to a member's business on commercial terms where superannuation law allows."),
-            ("Refinance of an existing SMSF loan", "Moving an existing limited recourse loan to a lender with terms better suited to the fund."),
+            ("Contracts exchanged before 10 August 2026", "Finance for a purchase the fund committed to under a binding contract before the rules changed, including off-the-plan contracts yet to settle."),
             ("Working with your advisers", "Coordinating with your accountant, adviser and solicitor on the deed, the holding trust and timing, so the structure is in place before exchange."),
         ],
         "considerations": [
@@ -119,6 +121,7 @@ SERVICES = [
             ("Lending ratio", "Lenders generally lend a lower proportion of the property value to a super fund than to an individual."),
             ("Liquidity", "Many lenders expect the fund to hold a cash buffer after settlement and look at the reliability of contributions and rent."),
             ("Guarantees", "Lenders commonly ask members for personal guarantees, limited in line with superannuation law."),
+            ("Business real property", "For a new loan, the property must meet this test when the arrangement begins and for as long as it continues. Your adviser confirms whether a property qualifies."),
             ("Use of the property", "Superannuation law restricts who can use or lease a fund's property and how borrowed money can be applied. Your adviser will confirm what is permitted."),
         ],
         "documents": [
@@ -131,12 +134,13 @@ SERVICES = [
             "Identification and personal financials for each member",
         ],
         "faqs": [
+            ("Can an SMSF still borrow to buy residential property?", "Not for an ordinary residential investment under an arrangement entered into on or after 10 August 2026. New borrowing for real property is limited to business real property. Existing arrangements, and contracts exchanged before that date, are not affected."),
             ("Do you advise on setting up an SMSF?", "No. We arrange and advise on credit. Whether an SMSF, or borrowing within one, suits you is a matter for your licensed financial adviser and accountant, and we work alongside them."),
             ("Can the fund buy a property I already own?", "Residential property generally cannot be acquired from a member or a related party. Business real property is treated differently. Ask your adviser before taking any step."),
             ("Can the loan pay for renovations?", "Money borrowed under these arrangements can generally be used to maintain or repair the property but not to improve it. Your adviser will confirm what applies to your fund."),
         ],
-        "pick": ["A residential investment in the fund", "Business premises held by the fund", "Refinancing an existing SMSF loan"],
-        "pick_note": "We arrange the lending. Advice on the fund itself comes from your licensed financial adviser and accountant.",
+        "pick": ["Business premises held by the fund", "Refinancing an existing SMSF loan", "A contract exchanged before 10 August 2026"],
+        "pick_note": "Since 10 August 2026, new SMSF borrowing for property is limited to business real property. Advice on the fund comes from your licensed adviser and accountant.",
         "related": ["commercial-lending", "investment-lending", "refinancing"],
     },
     {

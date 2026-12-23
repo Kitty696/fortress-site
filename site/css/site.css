@@ -472,3 +472,19 @@ dialog::backdrop{background:rgba(14,26,53,.6)}
 /* Room for the Partner login button: from 1141px up the header spacing is tighter, and up to 1360px the logo is a little smaller so the phone number still fits. */
 @media (min-width:1141px){.masthead__in{gap:22px}.masthead__cta{gap:14px}.masthead .nav ul{gap:22px}}
 @media (min-width:1141px) and (max-width:1360px){.masthead__in{gap:18px}.masthead .brand img{height:68px}.masthead .nav ul{gap:16px}.masthead__cta{gap:12px}.masthead__cta .btn--small{padding:0 16px}}
+
+/* Photographs, tables and long reading pages */
+.phero__grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(32px,5vw,72px);align-items:end}
+.shot{position:relative;margin:0;aspect-ratio:3/2;border-radius:var(--r-card);overflow:hidden;background:var(--forest)}
+.shot img{display:block;width:100%;height:100%;object-fit:cover}
+.shot::after{content:"";position:absolute;inset:10px;border:1px solid rgba(201,162,76,.6);pointer-events:none}
+.tablewrap{overflow-x:auto}
+.tablewrap table{width:100%;border-collapse:collapse;border-top:1.5px solid var(--forest);font-size:15.5px}
+.tablewrap th,.tablewrap td{padding:14px 16px 14px 0;border-bottom:1px solid var(--hair);text-align:left;vertical-align:top}
+.tablewrap thead th{font:500 12px/1.5 var(--mono);letter-spacing:.04em;color:var(--gold-ink)}
+.tablewrap tbody th{font:500 20px/1.2 var(--serif);color:var(--forest)}
+.tablewrap td{font-variant-numeric:tabular-nums}
+.stack--read{gap:clamp(36px,4.5vw,56px)}
+.sources{display:grid;gap:10px;padding-left:18px;font-size:15px}
+@media (min-width:1141px){.footer__top{grid-template-columns:minmax(0,3fr) repeat(3,minmax(0,2fr)) minmax(0,2.6fr);gap:32px}}
+@media (max-width:900px){.phero__grid{grid-template-columns:minmax(0,1fr)}}
