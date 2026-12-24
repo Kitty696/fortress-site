@@ -103,18 +103,63 @@
     }
   });
 
-  /* Hero: rotating phrase */
+  /* Hero: the phrases run through once, then rest on the first. They wait while the tab is hidden. */
   const rot = $('.rot');
   if (rot && !reduced) {
     const items = $$('.rot__item', rot);
     let i = 0;
-    setInterval(() => {
+    const timer = setInterval(() => {
+      if (document.hidden) return;
       const prev = items[i];
       i = (i + 1) % items.length;
       prev.classList.remove('is-on'); prev.classList.add('is-off');
       items[i].classList.remove('is-off'); items[i].classList.add('is-on');
       setTimeout(() => prev.classList.remove('is-off'), 600);
-    }, 2600);
+      if (i === 0) clearInterval(timer);
+    }, 2200);
+  }
+
+  /* Sections below the first screen rise into place once, as they are reached */
+  if (!reduced && 'IntersectionObserver' in window) {
+    const blocks = '.head, .card, .block, .steps li, .note, .usp > div, .values > div, .principal, .pick, .faq__list';
+    let waiting = [];
+    const show = el => {
+      el.classList.add('is-in');
+      setTimeout(() => { el.classList.remove('rv', 'is-in'); el.style.removeProperty('--rv'); }, 1500);
+    };
+    // Anything above the block just reached is shown too, so a fast scroll or a jump never leaves a gap
+    const seen = new IntersectionObserver(entries => {
+      const last = Math.max(...entries.filter(e => e.isIntersecting).map(e => waiting.indexOf(e.target)));
+      if (last < 0) return;
+      waiting.splice(0, last + 1).forEach(el => { seen.unobserve(el); show(el); });
+    }, { rootMargin: '0px 0px -6% 0px' });
+    const fold = window.innerHeight;
+    $$(blocks, $('#main') || document)
+      .filter(el => el.getBoundingClientRect().top > fold && !el.parentElement.closest(blocks))
+      .forEach(el => {
+        const row = [...el.parentElement.children].indexOf(el) % 4;
+        if (el.matches('.card, .steps li, .usp > div, .values > div')) el.style.setProperty('--rv', row * 0.06 + 's');
+        el.classList.add('rv');
+        waiting.push(el);
+        seen.observe(el);
+      });
+  }
+
+  /* Calculators: a short fade on the main figure when it changes */
+  $$('.result__figure').forEach(fig => {
+    if (reduced || !fig.animate) return;
+    new MutationObserver(() => fig.animate([{ opacity: .5 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' }))
+      .observe(fig, { childList: true, characterData: true, subtree: true });
+  });
+
+  /* On this page: mark the section being read */
+  const toc = $$('.toc a[href^="#"]').map(a => [a, document.getElementById(a.hash.slice(1))]).filter(x => x[1]);
+  if (toc.length && 'IntersectionObserver' in window) {
+    const mark = new IntersectionObserver(entries => entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      toc.forEach(([a, el]) => { if (el === e.target) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    }), { rootMargin: '-20% 0px -70% 0px' });
+    toc.forEach(([, el]) => mark.observe(el));
   }
 
   /* Statement: words light up as the passage is scrolled through */

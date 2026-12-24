@@ -5,9 +5,11 @@
   python3 build.py          a preview copy, into ./dist (links end in .html so it opens anywhere)
   python3 build.py --cards  redraw the link-preview images in src/assets/og (needs Chrome and Playwright)
 """
-import html, json, os, re, shutil, sys
+import hashlib, html, json, os, re, shutil, sys
 sys.dont_write_bytecode = True
 from content import SERVICES, STEPS, USPS, VALUES, FAQ_GROUPS, HOME_FAQS
+from calcs import CALCS, GROUPS, CALC_TITLES, EXPLAIN
+from more import SPECIALIST, LOCATIONS, GUIDES, TITLES, PHOTOS, CHECKED, HEADINGS, IN_SHORT
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PRETTY = "--site" in sys.argv
@@ -26,7 +28,16 @@ FORM_ACTION, FORM_KEY = "https://api.web3forms.com/submit", "7f586144-2dd0-4545-
 LICENCE = f"{ENTITY} ABN {ABN}. Credit Representative {CRN} is authorised under Australian Credit Licence {ACL} ({LICENSEE})."
 YEAR = "2026"
 
-BY_SLUG = {s["slug"]: s for s in SERVICES}
+UPDATED = "2026-12-24"  # shown to search engines as the date the pages last changed
+
+BY_SLUG = {s["slug"]: s for s in SERVICES + SPECIALIST + LOCATIONS + GUIDES}
+CALC_BY_SLUG = {c["slug"]: c for c in CALCS}
+
+
+def seo_title(text):
+    """Add the firm's name where the whole title still fits in a search result."""
+    full = f"{text} | Fortress Finances"
+    return full if len(full) <= 65 else text
 
 
 def t(s):
@@ -44,7 +55,7 @@ STITCH = '<span class="stitch" aria-hidden="true"></span>'
 EMBED = BOOK + "?embed_domain=fortressfinances.com&embed_type=Inline&background_color=faf7ee&text_color=0e1a35&primary_color=1f3d2e"
 BOOK_ATTR = 'href="book.html" data-book'
 
-NAV = [("approach.html", "Approach"), ("calculators.html", "Calculators"), ("about.html", "About"), ("faq.html", "Questions"), ("contact.html", "Contact")]
+NAV = [("approach.html", "Approach"), ("calculators.html", "Calculators"), ("guides.html", "Guides"), ("about.html", "About"), ("faq.html", "Questions"), ("contact.html", "Contact")]
 
 
 def calendar(page=False):
@@ -56,7 +67,7 @@ def calendar(page=False):
       <iframe title="Choose a time for your consultation" {src}></iframe>
     </div>
     <p class="booker__foot">Calendar not showing? <a href="{BOOK}" target="_blank" rel="noopener">Open it in a new tab</a> or call <a href="tel:{TEL}">{PHONE}</a>.</p>'''
-LENDING_PAGES = {"lending.html"} | {s["slug"] + ".html" for s in SERVICES}
+LENDING_PAGES = {"lending.html"} | {s["slug"] + ".html" for s in SERVICES + SPECIALIST + LOCATIONS}
 
 
 def prettify(doc):
@@ -77,9 +88,27 @@ HEADERS = """/*
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
 
+/css/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/*
+  Cache-Control: public, max-age=31536000, immutable
+
 /assets/*
   Cache-Control: public, max-age=604800
 """
+
+
+def version():
+    """Changes whenever the styles or scripts do, so browsers can keep each version for a year."""
+    h = hashlib.md5()
+    for f in ("site.css", "site.js", "calc.js"):
+        with open(os.path.join(SRC, f), "rb") as fh:
+            h.update(fh.read())
+    return h.hexdigest()[:8]
+
+
+V = version()
 
 
 def cur(href, current):
@@ -90,6 +119,7 @@ def nav(current, label):
     items = "".join(
         f'<a href="{s["slug"]}.html"{cur(s["slug"] + ".html", current)}>{t(s["short"])}<small>{t(s["menu"])}</small></a>' for s in SERVICES
     )
+    special = "".join(f'<a href="{s["slug"]}.html"{cur(s["slug"] + ".html", current)}>{t(s["short"])}</a>' for s in SPECIALIST)
     lending_cur = ' aria-current="true"' if current in LENDING_PAGES else ""
     rest = "".join(f'<li><a href="{h}"{cur(h, current)}>{n}</a></li>' for h, n in NAV)
     return f'''<nav class="nav" aria-label="{label}">
@@ -98,6 +128,7 @@ def nav(current, label):
           <button type="button" aria-expanded="false" aria-haspopup="true"{lending_cur}>Lending {CARET}</button>
           <div class="drop__panel">
             <div class="drop__grid">{items}</div>
+            <div class="drop__more">{special}</div>
             <a class="drop__all" href="lending.html">All lending</a>
           </div>
         </li>
@@ -125,7 +156,7 @@ def masthead(current):
 
 def chrome(current):
     """Condensed bar, floating booking bar and small-screen menu."""
-    subs = "".join(f'<a href="{s["slug"]}.html">{t(s["short"])}</a>' for s in SERVICES)
+    subs = "".join(f'<a href="{s["slug"]}.html">{t(s["short"])}</a>' for s in SERVICES + SPECIALIST)
     rest = "".join(f'<li><a href="{h}">{n}</a></li>' for h, n in NAV)
     return f'''<div class="dock on-dark" inert>
   <div class="wrap dock__in">
@@ -176,6 +207,8 @@ def chrome(current):
 
 def footer():
     lending = "".join(f'<li><a href="{s["slug"]}.html">{t(s["short"])}</a></li>' for s in SERVICES)
+    special = "".join(f'<li><a href="{s["slug"]}.html">{t(s["short"])}</a></li>' for s in SPECIALIST)
+    places = "".join(f'<li><a href="{s["slug"]}.html">{t(s["short"])}</a></li>' for s in LOCATIONS)
     firm = "".join(f'<li><a href="{h}">{n}</a></li>' for h, n in NAV) + '<li><a href="book.html">Book a consultation</a></li><li><a href="https://partners.fortressfinances.com/">Partner login</a></li>'
     return f'''<footer class="footer on-dark">
   <div class="wrap">
@@ -185,6 +218,7 @@ def footer():
         <p>Mortgage brokers structuring residential, construction, SMSF and commercial lending. Based in Sydney, acting Australia-wide.</p>
       </div>
       <div><h2>Lending</h2><ul>{lending}</ul></div>
+      <div><h2>Specialist</h2><ul>{special}</ul><h2 style="margin-top:28px">Where we act</h2><ul>{places}</ul></div>
       <div><h2>The firm</h2><ul>{firm}</ul></div>
       <div>
         <h2>Contact</h2>
@@ -227,7 +261,14 @@ def closing():
 </section>'''
 
 
-def phero(crumbs, h1, lede, actions=True, enquiry=None):
+def photo(name, cls="shot", eager=True):
+    """A brand photograph in two sizes."""
+    load = 'fetchpriority="high"' if eager else 'loading="lazy"'
+    sizes = "(max-width: 900px) calc(100vw - 48px), 460px"
+    return f'''<figure class="{cls}"><img src="assets/photo/{name}-640.webp" srcset="assets/photo/{name}-640.webp 640w, assets/photo/{name}-900.webp 900w, assets/photo/{name}-1200.webp 1200w" sizes="{sizes}" width="1200" height="800" alt="{html.escape(PHOTOS[name])}" {load} decoding="async"></figure>'''
+
+
+def phero(crumbs, h1, lede, actions=True, enquiry=None, image=None):
     trail = '<li><a href="index.html">Home</a></li>' + "".join(
         f'<li><a href="{h}">{t(n)}</a></li>' if h else f'<li aria-current="page">{t(n)}</li>' for h, n in crumbs
     )
@@ -237,12 +278,17 @@ def phero(crumbs, h1, lede, actions=True, enquiry=None):
       <a class="btn btn--gold" {BOOK_ATTR}>Book a consultation {ARROW}</a>
       <a class="btn btn--line" href="contact.html#enquiry"{enq}>Send an enquiry</a>
     </div>''' if actions else ""
+    text = f'''<h1>{t(h1)}</h1>
+    {STITCH}
+    <p class="lede">{t(lede)}</p>{act}'''
+    if image:
+        text = f'''<div class="phero__grid"><div>
+    {text}
+    </div>{photo(image)}</div>'''
     return f'''<section class="phero">
   <div class="wrap">
     <nav aria-label="Breadcrumb"><ol class="crumbs">{trail}</ol></nav>
-    <h1>{t(h1)}</h1>
-    {STITCH}
-    <p class="lede">{t(lede)}</p>{act}
+    {text}
   </div>
 </section>'''
 
@@ -259,6 +305,31 @@ def jsonld(obj):
     return '<script type="application/ld+json">' + json.dumps(obj, ensure_ascii=False) + "</script>"
 
 
+ORG_ID = SITE + "/#organization"
+
+
+def faq_ld(items):
+    return jsonld({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in items]})
+
+
+def service_ld(name, desc, slug, area="Australia"):
+    kind = "Country" if area == "Australia" else "State"
+    return jsonld({"@context": "https://schema.org", "@type": "Service", "name": name, "serviceType": name, "description": desc,
+                   "url": f"{SITE}/{slug}.html", "areaServed": {"@type": kind, "name": area}, "provider": {"@id": ORG_ID, "@type": "FinancialService", "name": "Fortress Finances", "url": SITE + "/"}})
+
+
+def sources_block(items):
+    if not items:
+        return ""
+    lis = "".join(f'<li><a class="textlink" href="{u}" target="_blank" rel="noopener">{t(n)}</a></li>' for n, u in items)
+    return f'''<div class="block" id="sources">
+        <h2>Sources</h2>
+        <ul class="sources">{lis}</ul>
+        <p class="meta">Checked {CHECKED}. Rules and thresholds change, so confirm them before you rely on them.</p>
+      </div>'''
+
+
 def crumbs_ld(crumbs, slug):
     items = [{"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"}]
     for i, (h, n) in enumerate(crumbs, start=2):
@@ -273,12 +344,19 @@ for _s in SERVICES:
 CARDS.update({
     "lending": ("What we structure.", "Seven kinds of lending"),
     "approach": ("How an engagement runs.", "Position \u00b7 Structure \u00b7 Application \u00b7 Settlement"),
-    "calculators": ("Indicative figures, before we speak.", "Equity and repayment calculators"),
+    "calculators": ("Indicative figures, before we speak.", "Ten calculators"),
     "about": ("Built once. Built well.", "About the firm"),
     "faq": ("Questions clients ask first.", "Fees \u00b7 Lenders \u00b7 Documents \u00b7 Timeframes"),
     "contact": ("Begin with a conversation.", PHONE),
     "book": ("Book a consultation.", "30 minutes by phone or video"),
 })
+for _s in SPECIALIST + LOCATIONS:
+    CARDS[_s["slug"]] = (_s["name"], " \u00b7 ".join(_s["tags"]))
+for _g in GUIDES:
+    CARDS[_g["slug"]] = (_g["name"], "Guide")
+CARDS["guides"] = ("Lending, explained.", "Guides")
+for _c in CALCS:
+    CARDS[_c["slug"]] = (_c["name"], "Calculator \u00b7 indicative figures")
 
 
 def build_cards():
@@ -331,22 +409,25 @@ p{margin:0;font:500 13px/1.4 "JetBrains Mono",monospace;letter-spacing:.2em;text
 
 # Addresses from the previous website that people or search results may still follow.
 REDIRECTS = """/services /lending 301
-/services/first-home-buyers /home-loans 301
+/services/first-home-buyers /first-home-buyers 301
 /services/investment-property /investment-lending 301
 /services/refinancing /refinancing 301
 /services/commercial-loans /commercial-lending 301
 /services/construction-loans /construction-finance 301
 /services/* /lending 301
 /team /about 301
+/calculators/borrowing-power /borrowing-power-calculator 301
+/calculators/loan-repayment /repayment-calculator 301
+/calculators/stamp-duty /stamp-duty-calculator 301
 /calculators/* /calculators 301
-/resources/loan-calculator /calculators 301
+/resources/loan-calculator /repayment-calculator 301
 /security-privacy /privacy-policy 301
 """
 
 PAGES = []
 
 
-def page(slug, title, desc, top, body, current=None, extra_head="", robots=None):
+def page(slug, title, desc, top, body, current=None, extra_head="", robots=None, scripts=""):
     fname = slug + ".html"
     current = current or fname
     canon = SITE + "/" + ("" if slug == "index" else fname)
@@ -384,8 +465,9 @@ def page(slug, title, desc, top, body, current=None, extra_head="", robots=None)
 <link rel="icon" href="assets/favicon-96.png" type="image/png" sizes="96x96">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preload" href="fonts/cormorant-garamond-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/cormorant-garamond-latin-wght-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/site.css?v={V}">
 {extra_head}
 </head>
 <body>
@@ -403,7 +485,7 @@ def page(slug, title, desc, top, body, current=None, extra_head="", robots=None)
 </main>
 
 {footer()}
-<script src="js/site.js" defer></script>
+<script src="js/site.js?v={V}" defer></script>{scripts}
 </body>
 </html>
 '''
@@ -600,8 +682,7 @@ def build_home():
   <div class="wrap">
     <div class="hero__grid">
       <div>
-        <p class="eyebrow">Mortgage brokers &middot; Sydney</p>
-        <h1>Capital, structured <span class="rot" aria-hidden="true">{rot_html}</span><span class="sr-only">for investors, SMSF trustees, builders, business owners and home buyers.</span></h1>
+        <h1><span class="eyebrow">Mortgage brokers &middot; Sydney</span> Capital, structured <span class="rot" aria-hidden="true">{rot_html}</span><span class="sr-only">for investors, SMSF trustees, builders, business owners and home buyers.</span></h1>
         {STITCH}
         <p class="lede">We structure residential, construction, SMSF and commercial lending for clients whose requirements sit beyond conventional parameters.</p>
         <div class="actions hero__actions">
@@ -706,7 +787,7 @@ def build_home():
         {STITCH}
         <p class="lede">An early view of the equity in a property you own. It does not replace a lender&rsquo;s assessment.</p>
       </div>
-      <a class="link" href="calculators.html#panel-repay">Open the repayment calculator {ARROW}</a>
+      <a class="link" href="calculators.html">All ten calculators {ARROW}</a>
     </div>
     <div class="calc__panel">
       {calc_equity()}
@@ -733,6 +814,20 @@ def build_home():
   </div>
 </section>
 
+<section class="section" aria-labelledby="home-guides">
+  <div class="wrap">
+    <div class="head head--row">
+      <div>
+        <p class="eyebrow">Guides</p>
+        <h2 id="home-guides">Lending, explained.</h2>
+        {STITCH}
+      </div>
+      <a class="link" href="guides.html">All guides {ARROW}</a>
+    </div>
+    <div class="cards">{"".join(guide_card(g) for g in GUIDES[:3])}</div>
+  </div>
+</section>
+
 <section class="section section--paper">
   <div class="wrap faq">
     <div class="head">
@@ -751,17 +846,33 @@ def build_home():
 
     site_ld = jsonld({"@context": "https://schema.org", "@type": "WebSite", "name": "Fortress Finances", "alternateName": "Fortress Finances Mortgage Brokers", "url": SITE + "/"})
     org = jsonld({
-        "@context": "https://schema.org", "@type": "FinancialService", "name": "Fortress Finances", "legalName": ENTITY,
+        "@context": "https://schema.org", "@type": "FinancialService", "@id": ORG_ID, "name": "Fortress Finances", "legalName": ENTITY,
         "description": "Mortgage brokers structuring residential, construction, SMSF, commercial and asset finance.",
         "url": SITE + "/", "logo": SITE + "/assets/logo-stacked.svg", "image": SITE + "/assets/og/home.jpg",
         "telephone": TEL, "email": EMAIL,
         "address": {"@type": "PostalAddress", "streetAddress": ADDR1, "addressLocality": "Sydney", "addressRegion": "NSW", "postalCode": "2000", "addressCountry": "AU"},
         "areaServed": "AU", "openingHours": "Mo-Fr 08:30-18:00",
-        "founder": {"@type": "Person", "name": "Evan Misra", "jobTitle": "Managing Director"},
+        "founder": {"@type": "Person", "@id": SITE + "/about.html#evan-misra", "name": "Evan Misra", "jobTitle": "Managing Director"},
     })
-    page("index", "Fortress Finances | Mortgage Brokers Sydney",
+    page("index", "Mortgage Brokers Sydney | Fortress Finances",
          f"Sydney mortgage brokers structuring investment, construction, SMSF, refinance, home, commercial and asset finance. Credit Representative {CRN}.",
          top, body, extra_head=site_ld + "\n" + org)
+
+
+def guide_card(g):
+    return f'''<a class="card" href="{g["slug"]}.html">
+        <h3>{t(g["name"])}</h3>
+        <p>{t(g["blurb"])}</p>
+        <span class="card__go">Read the guide {ARROW}</span>
+      </a>'''
+
+
+def any_card(slug):
+    """A card for a page of any kind: lending, location, guide or calculator."""
+    if slug in CALC_BY_SLUG:
+        return calc_card(CALC_BY_SLUG[slug])
+    item = BY_SLUG[slug]
+    return guide_card(item) if item in GUIDES else service_card(item)
 
 
 def service_card(s, feature=False):
@@ -784,7 +895,7 @@ def build_lending():
       </div>'''
     usps = "".join(f'<div class="card"><h3>{t(a)}</h3>{STITCH}<p>{t(b)}</p></div>' for a, b in USPS)
     crumbs = [(None, "Lending")]
-    top = phero(crumbs, "What we structure.", "Seven kinds of lending, each analysed against the whole position: entities, security, serviceability and exit.")
+    top = phero(crumbs, "Home, investment and business lending.", "Seven kinds of lending, each analysed against the whole position: entities, security, serviceability and exit.")
     body = f'''<section class="section">
   <div class="wrap">
     <div class="head">
@@ -802,6 +913,28 @@ def build_lending():
 <section class="section section--paper">
   <div class="wrap">
     <div class="head">
+      <p class="eyebrow">Specialist</p>
+      <h2>Particular situations.</h2>
+      {STITCH}
+    </div>
+    <div class="cards">{"".join(service_card(s) for s in SPECIALIST)}</div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Where we act</p>
+      <h2>Based in Sydney, acting Australia-wide.</h2>
+      {STITCH}
+    </div>
+    <div class="cards">{"".join(service_card(s) for s in LOCATIONS)}</div>
+  </div>
+</section>
+
+<section class="section section--paper">
+  <div class="wrap">
+    <div class="head">
       <p class="eyebrow">Why Fortress</p>
       <h2>The same discipline on every facility.</h2>
       {STITCH}
@@ -811,20 +944,35 @@ def build_lending():
 </section>
 
 {closing()}'''
-    page("lending", "Lending we structure | Fortress Finances",
+    page("lending", "Home, Investment and Business Lending | Fortress Finances",
          "Investment, construction, SMSF, refinancing, home, commercial and asset finance arranged by Fortress Finances, Sydney mortgage brokers.",
          top, body, extra_head=crumbs_ld(crumbs, "lending"))
 
 
+# The calculator each lending page points to
+SERVICE_CALC = {
+    "investment-lending": "investment-property-calculator", "construction-finance": "construction-interest-calculator",
+    "smsf-lending": "repayment-calculator", "refinancing": "refinance-calculator", "home-loans": "borrowing-power-calculator",
+    "commercial-lending": "commercial-serviceability-calculator", "asset-finance": "asset-finance-calculator",
+}
+
+
 def build_service(s):
-    crumbs = [("lending.html", "Lending"), (None, s["name"])]
-    top = phero(crumbs, s["name"], s["lede"], enquiry=s["enquiry"])
+    parent = BY_SLUG[s["parent"]] if s.get("parent") else None
+    crumbs = [("lending.html", "Lending")] + ([(parent["slug"] + ".html", parent["name"])] if parent else []) + [(None, s["name"])]
+    top = phero(crumbs, HEADINGS.get(s["slug"], s["name"]), s["lede"], enquiry=s["enquiry"], image=s["slug"] if s["slug"] in PHOTOS else None)
     intro = "".join(f"<p>{t(p)}</p>" for p in s["intro"])
     scen = "".join(f'<div class="card"><h3>{t(a)}</h3><p>{t(b)}</p></div>' for a, b in s["scenarios"])
     rows = "".join(f"<div><dt>{t(a)}</dt><dd>{t(b)}</dd></div>" for a, b in s["considerations"])
     note = f'<p class="callout">{t(s["note"])}</p>' if s.get("note") else ""
     docs = "".join(f"<li>{t(x)}</li>" for x in s["documents"])
-    related = "".join(service_card(BY_SLUG[r]) for r in s["related"])
+    related = "".join(any_card(r) for r in s["related"])
+    table = table_block(s["table"]) if s.get("table") else ""
+    children = [x for x in SPECIALIST if x.get("parent") == s["slug"]]
+    guides = [g for g in GUIDES if s["slug"] in g["related"]]
+    more = "".join(f'<li><a href="{x["slug"]}.html">{t(x["name"])}</a></li>' for x in children + guides)
+    more = f'<nav class="toc" aria-label="Further reading"><p class="label">Further reading</p><ul>{more}</ul></nav>' if more else ""
+    calc = CALC_BY_SLUG[s.get("calc") or SERVICE_CALC[s["slug"]]]
     short = "SMSF lending" if s["slug"] == "smsf-lending" else s["short"].lower()
     body = f'''<section class="section">
   <div class="wrap split">
@@ -837,6 +985,7 @@ def build_service(s):
         <h2>Where we are typically engaged</h2>
         <div class="cards cards--2">{scen}</div>
       </div>
+      {table}
       <div class="block" id="assessment">
         <h2>How lenders assess it</h2>
         <dl class="rows">{rows}</dl>
@@ -853,6 +1002,7 @@ def build_service(s):
           {faq_items(s["faqs"])}
         </div>
       </div>
+      {sources_block(s.get("sources"))}
     </div>
     <aside class="aside">
       <div class="sidecard on-dark">
@@ -863,6 +1013,11 @@ def build_service(s):
         <a class="btn btn--gold btn--block" {BOOK_ATTR}>Book a consultation</a>
         <a class="link" href="contact.html#enquiry" data-enquiry="{s["enquiry"]}">Send an enquiry {ARROW}</a>
       </div>
+      <a class="toolcard" href="{calc["slug"]}.html">
+        <span class="label">Calculator</span>
+        <strong>{t(calc["name"])}</strong>
+        <span>{t(calc["blurb"])}</span>
+      </a>
       <nav class="toc" aria-label="On this page">
         <p class="label">On this page</p>
         <ul>
@@ -873,6 +1028,7 @@ def build_service(s):
           <li><a href="#questions">Common questions</a></li>
         </ul>
       </nav>
+      {more}
     </aside>
   </div>
 </section>
@@ -888,14 +1044,140 @@ def build_service(s):
 </section>
 
 {closing()}'''
-    faq_ld = jsonld({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
-        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in s["faqs"]]})
-    page(s["slug"], f'{s["name"]} | Fortress Finances', s["meta"], top, body, extra_head=crumbs_ld(crumbs, s["slug"]) + "\n" + faq_ld)
+    page(s["slug"], seo_title(s.get("title") or TITLES[s["slug"]]), s["meta"], top, body,
+         extra_head="\n".join([crumbs_ld(crumbs, s["slug"]), service_ld(s["name"], s["meta"], s["slug"]), faq_ld(s["faqs"])]))
+
+
+def table_block(spec):
+    title, heads, rows, note = spec
+    th = "".join(f'<th scope="col">{t(h)}</th>' for h in heads)
+    tr = "".join("<tr>" + f'<th scope="row">{t(r[0])}</th>' + "".join(f"<td>{t(c)}</td>" for c in r[1:]) + "</tr>" for r in rows)
+    return f'''<div class="block" id="figures">
+        <h2>{t(title)}</h2>
+        <div class="tablewrap" tabindex="0" role="region" aria-label="{html.escape(title)}"><table><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table></div>
+        <p class="meta">{t(note)}</p>
+      </div>'''
+
+
+def article_body(sections, faqs, sources, side, related, related_title, intro=""):
+    """Shared layout for the location pages and guides."""
+    ids = [re.sub(r"[^a-z0-9]+", "-", h.lower()).strip("-") for h, _ in sections]
+    blocks = "".join(f'''<div class="block" id="{i}">
+        <h2>{t(h)}</h2>
+        <div class="prose">{"".join(f"<p>{t(p)}</p>" for p in ps)}</div>
+      </div>''' for i, (h, ps) in zip(ids, sections))
+    toc = "".join(f'<li><a href="#{i}">{t(h)}</a></li>' for i, (h, _) in zip(ids, sections))
+    return f'''<section class="section">
+  <div class="wrap split">
+    <div class="stack stack--read">
+      {intro}
+      {blocks}
+      <div class="block" id="questions">
+        <h2>Common questions</h2>
+        <div class="faq__list">{faq_items(faqs)}</div>
+      </div>
+      {sources_block(sources)}
+    </div>
+    <aside class="aside">
+      {side}
+      <nav class="toc" aria-label="On this page">
+        <p class="label">On this page</p>
+        <ul>{toc}<li><a href="#questions">Common questions</a></li></ul>
+      </nav>
+    </aside>
+  </div>
+</section>
+
+<section class="section section--paper section--tight">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">{t(related_title)}</p>
+      <h2>Where to go next.</h2>
+    </div>
+    <div class="cards">{"".join(any_card(r) for r in related)}</div>
+  </div>
+</section>
+
+{closing()}'''
+
+
+def talk_card(title):
+    return f'''<div class="sidecard on-dark">
+        <p class="label">Speak with a broker</p>
+        <h2>{t(title)}</h2>
+        <p>A 30-minute consultation by phone or video, with no obligation.</p>
+        <a class="tel" href="tel:{TEL}">{PHONE}</a>
+        <a class="btn btn--gold btn--block" {BOOK_ATTR}>Book a consultation</a>
+        <a class="link" href="contact.html#enquiry">Send an enquiry {ARROW}</a>
+      </div>'''
+
+
+def tool_card(slug):
+    c = CALC_BY_SLUG[slug]
+    return f'''<a class="toolcard" href="{slug}.html">
+        <span class="label">Calculator</span>
+        <strong>{t(c["name"])}</strong>
+        <span>{t(c["blurb"])}</span>
+      </a>'''
+
+
+REGION = {"mortgage-broker-perth": "Western Australia", "mortgage-broker-adelaide": "South Australia", "mortgage-broker-regional-nsw": "New South Wales"}
+
+
+def build_location(p):
+    crumbs = [("lending.html", "Lending"), (None, p["name"])]
+    top = phero(crumbs, HEADINGS[p["slug"]], p["lede"], image=p["slug"])
+    intro = f'''<div class="block"><p class="eyebrow">Overview</p><div class="prose" style="font-size:17px">{"".join(f"<p>{t(x)}</p>" for x in p["intro"])}</div></div>'''
+    body = article_body(p["sections"], p["faqs"], p["sources"], talk_card("Discuss your position") + tool_card(p["calc"]), p["related"], "Related lending", intro)
+    page(p["slug"], seo_title(p["title"]), p["meta"], top, body,
+         extra_head="\n".join([crumbs_ld(crumbs, p["slug"]), service_ld("Mortgage broking", p["meta"], p["slug"], REGION[p["slug"]]), faq_ld(p["faqs"])]))
+
+
+def in_short(g):
+    pts = "".join(f"<li>{t(x)}</li>" for x in IN_SHORT[g["slug"]])
+    return f'''<div class="readbar" aria-hidden="true"></div>
+      <div class="block short">
+        <h2>In short</h2>
+        <ul class="ticks">{pts}</ul>
+        <p class="meta">Published by <a href="about.html">Fortress Finances</a>. Updated <time datetime="{UPDATED}">{CHECKED}</time>. General information only.</p>
+      </div>'''
+
+
+def build_guides():
+    crumbs = [(None, "Guides")]
+    top = phero(crumbs, "Home loan and lending guides.", "Short, plain guides to the parts of a loan that are easiest to misread.", actions=False, image="guides")
+    body = f'''<section class="section">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Guides</p>
+      <h2>Read before you sign.</h2>
+      {STITCH}
+    </div>
+    <div class="cards">{"".join(guide_card(g) for g in GUIDES)}</div>
+    <p class="meta" style="margin-top:22px">General information only. It does not take your objectives, financial situation or needs into account.</p>
+  </div>
+</section>
+
+{closing()}'''
+    page("guides", "Home Loan and Lending Guides | Fortress Finances",
+         "Plain guides to home, investment, construction and SMSF lending: borrowing rules, mortgage insurance, progress payments and the cost of refinancing.",
+         top, body, extra_head=crumbs_ld(crumbs, "guides"))
+    for g in GUIDES:
+        crumbs = [("guides.html", "Guides"), (None, g["name"])]
+        top = phero(crumbs, HEADINGS.get(g["slug"], g["name"]), g["lede"], actions=False, image=g["image"])
+        body = article_body(g["sections"], g["faqs"], g.get("sources"), talk_card("Apply this to your own position"), g["related"], "Related", in_short(g))
+        article = jsonld({"@context": "https://schema.org", "@type": "Article", "headline": g["title"], "description": g["meta"],
+                          "mainEntityOfPage": f"{SITE}/{g['slug']}.html", "image": f"{SITE}/assets/og/{g['slug']}.jpg",
+                          "datePublished": UPDATED, "dateModified": UPDATED, "inLanguage": "en-AU",
+                          "author": {"@type": "Organization", "@id": ORG_ID, "name": "Fortress Finances", "url": SITE + "/"},
+                          "publisher": {"@type": "Organization", "@id": ORG_ID, "name": "Fortress Finances", "logo": {"@type": "ImageObject", "url": SITE + "/assets/apple-touch-icon.png"}}})
+        page(g["slug"], seo_title(g["title"]), g["meta"], top, body, current="guides.html",
+             extra_head="\n".join([crumbs_ld(crumbs, g["slug"]), article, faq_ld(g["faqs"])]))
 
 
 def build_approach():
     crumbs = [(None, "Approach")]
-    top = phero(crumbs, "How an engagement runs.", "Four stages, each documented, so you know what has been recommended and why.")
+    top = phero(crumbs, "How our mortgage broking works.", "Four stages, each documented, so you know what has been recommended and why.")
     rows = "".join(f'''<li>
         <span class="label">Stage {i:02d}</span>
         <div><h3>{t(n)}</h3>{STITCH}<p>{t(detail)}</p></div>
@@ -948,39 +1230,96 @@ def build_approach():
 </section>
 
 {closing()}'''
-    page("approach", "How we work | Fortress Finances",
+    page("approach", "How Our Mortgage Broking Works | Fortress Finances",
          "How Fortress Finances works: position, structure, application, settlement and review, with every recommendation documented.",
          top, body, extra_head=crumbs_ld(crumbs, "approach"))
 
 
+def calc_card(c):
+    tags = "".join(f"<li>{t(x)}</li>" for x in c["tags"])
+    return f'''<a class="card" href="{c["slug"]}.html">
+        <h3>{t(c["name"])}</h3>
+        <p>{t(c["blurb"])}</p>
+        <ul class="tags">{tags}</ul>
+        <span class="card__go">Open {ARROW}</span>
+      </a>'''
+
+
 def build_calculators():
+    """The calculators page (a card for each one), then a page for each calculator."""
     crumbs = [(None, "Calculators")]
-    top = phero(crumbs, "Indicative figures, before we speak.", "Two calculations for an early view of your position. Neither replaces a lender's assessment.", actions=False)
-    body = f'''<section class="section calc on-dark" style="padding-top:clamp(40px,5vw,64px)">
+    top = phero(crumbs, "Home loan and property calculators.", "Ten calculators for an early view of your position. Each states its assumptions, and none replaces a lender's assessment.", actions=False)
+    sections = ""
+    for n, (gid, title, sub) in enumerate(GROUPS):
+        group = [c for c in CALCS if c["group"] == gid]
+        cols = " cards--4" if len(group) == 4 else ""
+        sections += f'''<section class="section{" section--paper" if n % 2 else ""}">
   <div class="wrap">
-    <div class="tabs" role="tablist" aria-label="Calculators" style="margin-top:0">
-      <button type="button" role="tab" id="tab-equity" aria-controls="panel-equity" aria-selected="true">Equity position</button>
-      <button type="button" role="tab" id="tab-repay" aria-controls="panel-repay" aria-selected="false" tabindex="-1">Repayments</button>
+    <div class="head">
+      <p class="eyebrow">{t(title)}</p>
+      <h2>{t(sub)}</h2>
+      {STITCH}
     </div>
-    <div class="calc__panel" role="tabpanel" id="panel-equity" aria-labelledby="tab-equity">
-      {calc_equity()}
+    <div class="cards{cols}">
+      {"".join(calc_card(c) for c in group)}
     </div>
-    <div class="calc__panel" role="tabpanel" id="panel-repay" aria-labelledby="tab-repay" hidden>
-      {calc_repay()}
-    </div>
-    <div class="calc__terms">{CALC_TERMS_GEN}{CALC_TERMS_EQ}{CALC_TERMS_RP}</div>
+  </div>
+</section>
+
+'''
+    body = sections + f'''<section class="section section--tight">
+  <div class="wrap">
+    <p class="meta">{CALC_TERMS_GEN[3:-4]}</p>
   </div>
 </section>
 
 {closing()}'''
-    page("calculators", "Calculators | Fortress Finances",
-         "Equity position and loan repayment calculators from Fortress Finances. Indicative estimates only, with assumptions stated.",
+    page("calculators", "Home Loan and Property Calculators | Fortress Finances",
+         "Ten calculators from Fortress Finances: borrowing power, stamp duty, repayments, refinancing, equity, investment, construction, asset and commercial lending.",
          top, body, extra_head=crumbs_ld(crumbs, "calculators"))
+
+    for c in CALCS:
+        crumbs = [("calculators.html", "Calculators"), (None, c["name"])]
+        top = phero(crumbs, CALC_TITLES[c["slug"]].split(":")[0].split(" by ")[0].capitalize(), c["h1"] + " " + c["lede"], actions=False)
+        if c["slug"] == "equity-calculator":
+            panel, terms, scripts = f'<div class="calc__panel" style="margin-top:0">{calc_equity()}</div>', CALC_TERMS_GEN + CALC_TERMS_EQ, ""
+        elif c["slug"] == "repayment-calculator":
+            panel, terms, scripts = f'<div class="calc__panel" style="margin-top:0">{calc_repay()}</div>', CALC_TERMS_GEN + CALC_TERMS_RP, ""
+        else:
+            panel, terms = c["html"], CALC_TERMS_GEN + "".join(f"<p>{x}</p>" for x in c["terms"])
+            scripts = f'\n<script src="js/calc.js?v={V}" defer></script>'
+        others = "".join(f'<li><a class="link" href="{o["slug"]}.html">{t(o["name"])}</a></li>' for o in CALCS if o is not c)
+        notes, links = EXPLAIN[c["slug"]]
+        explain = "".join(f'''<div class="block"><h2>{t(h)}</h2><div class="prose">{"".join(f"<p>{t(x)}</p>" for x in ps)}</div></div>''' for h, ps in notes)
+        body = f'''<section class="section calc on-dark" style="padding-top:clamp(40px,5vw,64px)">
+  <div class="wrap">
+    {panel}
+    <div class="calc__terms">{terms}</div>
+  </div>
+</section>
+
+<section class="section" aria-label="How to read the result">
+  <div class="wrap">
+    <div class="explain">{explain}</div>
+    <div class="cards">{"".join(any_card(x) for x in links)}</div>
+  </div>
+</section>
+
+<section class="section section--paper section--tight">
+  <div class="wrap">
+    <p class="eyebrow">Other calculators</p>
+    <ul class="toollinks">{others}</ul>
+  </div>
+</section>
+
+{closing()}'''
+        page(c["slug"], seo_title(CALC_TITLES[c["slug"]]), c["meta"], top, body, current="calculators.html",
+             extra_head=crumbs_ld(crumbs, c["slug"]), scripts=scripts)
 
 
 def build_about():
     crumbs = [(None, "About")]
-    top = phero(crumbs, "Built once. Built well.", "For clients operating at the limit of conventional lending, finance is an architectural problem. Capital must be structured. Risk must be positioned. Time must be respected.")
+    top = phero(crumbs, "About Fortress Finances.", "Built once. Built well. For clients operating at the limit of conventional lending, finance is an architectural problem. Capital must be structured. Risk must be positioned. Time must be respected.", image="about")
     values = "".join(f'<div><dt><img src="assets/submark.svg" width="30" height="30" alt="">{t(a)}</dt><dd>{t(b)}</dd></div>' for a, b in VALUES)
     body = f'''<section class="section">
   <div class="wrap">
@@ -1032,14 +1371,18 @@ def build_about():
 </section>
 
 {closing()}'''
-    page("about", "About the firm | Fortress Finances",
+    page("about", "About Our Sydney Mortgage Brokerage | Fortress Finances",
          "Fortress Finances is a Sydney mortgage brokerage led by Evan Misra, founded for lending that needs structure: SMSF, construction and multi-entity portfolios.",
-         top, body, extra_head=crumbs_ld(crumbs, "about"))
+         top, body, extra_head=crumbs_ld(crumbs, "about") + "\n" + jsonld(PERSON))
+
+
+PERSON = {"@context": "https://schema.org", "@type": "Person", "@id": SITE + "/about.html#evan-misra", "name": "Evan Misra", "jobTitle": "Managing Director",
+          "url": SITE + "/about.html", "worksFor": {"@id": ORG_ID}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "University of Sydney"}}
 
 
 def build_faq():
     crumbs = [(None, "Questions")]
-    top = phero(crumbs, "Questions clients ask first.", "How we are paid, which lenders we use, what we need from you and how long it takes.", actions=False)
+    top = phero(crumbs, "Mortgage broker questions, answered.", "How we are paid, which lenders we use, what we need from you and how long it takes.", actions=False)
     groups = "".join(f'<div class="faq__group"><h2>{t(g)}</h2><div class="faq__list">{faq_items(items)}</div></div>' for g, items in FAQ_GROUPS)
     body = f'''<section class="section">
   <div class="wrap split">
@@ -1058,16 +1401,14 @@ def build_faq():
 
 {closing()}'''
     allq = [qa for _, items in FAQ_GROUPS for qa in items]
-    faq_ld = jsonld({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
-        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in allq]})
-    page("faq", "Common questions | Fortress Finances",
+    page("faq", "Mortgage Broker Questions and Answers | Fortress Finances",
          "Answers to common questions about working with Fortress Finances: how we are paid, our lender panel, documents, timeframes and credit files.",
-         top, body, extra_head=crumbs_ld(crumbs, "faq") + "\n" + faq_ld)
+         top, body, extra_head=crumbs_ld(crumbs, "faq") + "\n" + faq_ld(allq))
 
 
 def build_contact():
     crumbs = [(None, "Contact")]
-    top = phero(crumbs, "Begin with a conversation.", "Tell us what you are looking to finance. We reply within one business day, and the first consultation carries no obligation.", actions=False)
+    top = phero(crumbs, "Contact our Sydney mortgage brokers.", "Tell us what you are looking to finance. We reply within one business day, and the first consultation carries no obligation.", actions=False)
     opts = "".join(f"<option>{t(s['enquiry'])}</option>" for s in SERVICES)
     body = f'''<section class="section">
   <div class="wrap contact__grid">
@@ -1141,7 +1482,7 @@ def build_contact():
     </form>
   </div>
 </section>'''
-    page("contact", "Contact | Fortress Finances",
+    page("contact", "Contact Our Sydney Mortgage Brokers | Fortress Finances",
          f"Call {PHONE}, email {EMAIL} or send an enquiry to Fortress Finances, Sydney mortgage brokers. We reply within one business day.",
          top, body, extra_head=crumbs_ld(crumbs, "contact"))
 
@@ -1171,7 +1512,7 @@ def build_book():
     </div>
   </div>
 </section>'''
-    page("book", "Book a consultation | Fortress Finances",
+    page("book", "Book a Mortgage Broker Consultation | Fortress Finances",
          "Book a 30-minute consultation with Fortress Finances, Sydney mortgage brokers, by phone or video.",
          top, body, extra_head=crumbs_ld(crumbs, "book"))
 
@@ -1291,11 +1632,17 @@ def main():
     shutil.copytree(os.path.join(SRC, "fonts"), os.path.join(OUT, "fonts"))
     shutil.copy(os.path.join(SRC, "site.css"), os.path.join(OUT, "css", "site.css"))
     shutil.copy(os.path.join(SRC, "site.js"), os.path.join(OUT, "js", "site.js"))
+    shutil.copy(os.path.join(SRC, "calc.js"), os.path.join(OUT, "js", "calc.js"))
     shutil.copy(os.path.join(SRC, "favicon.ico"), os.path.join(OUT, "favicon.ico"))
     build_home()
     build_lending()
     for s in SERVICES:
         build_service(s)
+    for s in SPECIALIST:
+        build_service(s)
+    for p in LOCATIONS:
+        build_location(p)
+    build_guides()
     build_approach()
     build_calculators()
     build_about()
@@ -1304,7 +1651,7 @@ def main():
     build_book()
     build_legal()
     build_404()
-    urls = "".join(f"  <url><loc>{SITE}/{'' if p == 'index.html' else (p[:-5] if PRETTY else p)}</loc></url>\n" for p in PAGES)
+    urls = "".join(f"  <url><loc>{SITE}/{'' if p == 'index.html' else (p[:-5] if PRETTY else p)}</loc><lastmod>{UPDATED}</lastmod></url>\n" for p in PAGES)
     with open(os.path.join(OUT, "sitemap.xml"), "w") as f:
         f.write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
     with open(os.path.join(OUT, "robots.txt"), "w") as f:

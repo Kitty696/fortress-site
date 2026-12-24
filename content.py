@@ -27,6 +27,7 @@ SERVICES = [
             ("Loan-to-value ratio", "Most lenders price and approve investment loans by the ratio of the loan to the property value. Above 80%, lenders mortgage insurance usually applies."),
             ("Repayment type", "Interest-only periods lower repayments for a time but do not reduce the debt, and total interest is higher over the life of the loan."),
             ("Security", "Whether properties are cross-collateralised or held as stand-alone securities affects your ability to sell, refinance or release equity later."),
+            ("Tax changes from 1 July 2027", "Negative gearing for residential property will be limited to new builds, with an exemption for properties held at 7.30pm on 12 May 2026, and the capital gains tax discount will change. Ask your accountant how this affects a purchase before you settle on the debt."),
             ("Ownership", "Who borrows and who owns has tax and asset-protection consequences. That advice comes from your accountant and solicitor; we structure the lending to fit it."),
         ],
         "documents": [
