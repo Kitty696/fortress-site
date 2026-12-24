@@ -12,6 +12,9 @@
   ],
   // Keeps the project's Cloudflare test address switched on, as it was before.
   "workers_dev": true,
+  // Lets Cloudflare build a preview link for each branch. Without this block the
+  // preview build stops with an error. It does not affect the live site.
+  "previews": {},
   "assets": {
     // The folder Cloudflare publishes.
     "directory": "./site",
