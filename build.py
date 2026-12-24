@@ -20,7 +20,6 @@ EMAIL = "enquiries@fortressfinances.com"
 BOOK = "https://calendly.com/enquiries-fortressfinances/30min"
 ENTITY, ABN = "Fortress Finances Brokerage Pty Ltd", "79 700 380 310"
 CRN, ACL, LICENSEE = "570448", "377517", "Vault Mortgage Corporation Pty Ltd"
-AFCA_NO = "116286"
 ADDR1, ADDR2 = "Level 21, 207 Kent Street", "Sydney NSW 2000"
 HOURS = "Monday to Friday, 8.30am to 6.00pm, Sydney time"
 FORM_ACTION, FORM_KEY = "https://api.web3forms.com/submit", "7f586144-2dd0-4545-b619-20526eaa7a7d"
@@ -618,7 +617,7 @@ def build_home():
       <ul aria-label="Licensing and membership">
         <li>Credit Representative {CRN}</li>
         <li>Authorised under Australian Credit Licence {ACL}</li>
-        <li>Panel of 65+ lenders</li>
+        <li>Bank and non-bank lenders</li>
         <li>Member of AFCA</li>
       </ul>
     </div>
@@ -1016,7 +1015,7 @@ def build_about():
         <div><dt>Company</dt><dd>{ENTITY}, ABN {ABN}</dd></div>
         <div><dt>Credit representative</dt><dd>Credit Representative {CRN}, authorised under Australian Credit Licence {ACL}</dd></div>
         <div><dt>Licensee</dt><dd>{LICENSEE}</dd></div>
-        <div><dt>Dispute resolution</dt><dd>Member of the Australian Financial Complaints Authority, member number {AFCA_NO}. See <a class="textlink" href="complaints.html">Complaints</a>.</dd></div>
+        <div><dt>Dispute resolution</dt><dd>Member of the Australian Financial Complaints Authority. See <a class="textlink" href="complaints.html">Complaints</a>.</dd></div>
         <div><dt>Disclosure</dt><dd>Our <a class="textlink" href="credit-guide.html">Credit Guide</a> sets out our commissions, our lenders and how we handle complaints.</dd></div>
       </dl>
     </div>
@@ -1239,7 +1238,7 @@ def build_legal():
       <h2>2. What we do</h2>
       <p>We acknowledge complaints within one business day and aim to resolve them within 30 days. If we need longer, we tell you why and when to expect a response.</p>
       <h2>3. If you are not satisfied</h2>
-      <p>You may refer the matter to the Australian Financial Complaints Authority (AFCA). We are a member, number {AFCA_NO}. AFCA&rsquo;s service is provided to consumers at no cost.</p>
+      <p>You may refer the matter to the Australian Financial Complaints Authority (AFCA). We are a member. AFCA&rsquo;s service is provided to consumers at no cost.</p>
       <ul>
         <li>Website: <a href="https://www.afca.org.au" target="_blank" rel="noopener">afca.org.au</a></li>
         <li>Telephone: 1800 931 678</li>
