@@ -47,5 +47,5 @@ When a page is shared (Messages, WhatsApp, LinkedIn, Facebook, X, Slack), the ca
 
 - Confirm with Vault that Credit Representative 570448 covers Fortress Finances Brokerage Pty Ltd.
 - Have the lending pages, Privacy Policy and Website terms reviewed by compliance.
-- Confirm the lender panel figure and the AFCA member number.
+- Confirm the lender panel figure and the AFCA member number before putting either back on the site. Both came off in December 2026 because they were unconfirmed.
 - Send a test enquiry and make a test booking on the live address.
