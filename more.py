@@ -477,3 +477,42 @@ PHOTOS = {
     "guides": "A dark timber library wall lined with ledgers",
     "about": "Sandstone columns in evening light",
 }
+
+# Page headings that differ from the short name used in menus and breadcrumbs.
+HEADINGS = {
+    "investment-lending": "Investment property and portfolio loans",
+    "construction-finance": "Construction loans and finance",
+    "smsf-lending": "SMSF loans for business property",
+    "refinancing": "Home loan refinancing and restructure",
+    "commercial-lending": "Commercial property and business loans",
+    "asset-finance": "Asset, vehicle and equipment finance",
+    "first-home-buyers": "First home buyer loans",
+    "mortgage-broker-perth": "Mortgage broker for Perth and Western Australia.",
+    "mortgage-broker-adelaide": "Mortgage broker for Adelaide and South Australia.",
+    "mortgage-broker-regional-nsw": "Mortgage broker for regional New South Wales.",
+    "lenders-mortgage-insurance": "Lenders mortgage insurance: what it costs and how to avoid it",
+    "cross-collateralisation": "Cross-collateralisation: risks and alternatives",
+    "cost-of-refinancing": "The cost of refinancing a home loan",
+}
+
+# The short answer at the top of each guide. Every point is explained further down the same page.
+IN_SHORT = {
+    "smsf-borrowing-rules-2026": ["From 10 August 2026, new SMSF borrowing to buy real property is limited to business real property.",
+                                  "Arrangements entered into before that date are not affected, and they can be refinanced.",
+                                  "A fund can still borrow to buy business premises that meet the test."],
+    "debt-to-income-limits": ["Your ratio is total debt divided by gross annual income.",
+                              "Each bank can write up to 20% of new mortgage lending at six times income or more. It is a limit on the bank, not a ban on you.",
+                              "Banks also test repayments at 3 percentage points above the loan rate."],
+    "lenders-mortgage-insurance": ["It protects the lender, not you, and you pay the premium.",
+                                   "It usually applies when you borrow more than 80% of the property's value.",
+                                   "A larger deposit, the 5% Deposit Scheme, a family guarantee or a lender's waiver can avoid it."],
+    "cross-collateralisation": ["More than one property secures the same debt.",
+                                "It can make selling or refinancing one property harder later.",
+                                "The usual alternative is a separate loan for each property."],
+    "construction-loan-progress-payments": ["The loan is paid to the builder in stages, after your own contribution.",
+                                            "You approve each stage before the lender pays it.",
+                                            "You generally pay interest only on what has been drawn."],
+    "cost-of-refinancing": ["Expect a discharge fee, government registration fees and possibly fees from the new lender.",
+                            "Divide the total cost by the monthly saving to find the break-even point.",
+                            "Compare both loans over the same remaining term."],
+}

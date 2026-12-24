@@ -200,3 +200,64 @@ CALCS = [
 ]
 
 BY_SLUG = {c["slug"]: c for c in CALCS}
+
+# Search titles for the calculator pages.
+CALC_TITLES = {
+    "borrowing-power-calculator": "Borrowing Power Calculator: How Much Can You Borrow?",
+    "stamp-duty-calculator": "Stamp Duty Calculator by State, With Upfront Costs",
+    "repayment-calculator": "Home Loan Repayment Calculator",
+    "extra-repayments-calculator": "Extra Repayments and Offset Calculator",
+    "refinance-calculator": "Refinance Calculator: Savings and Break-Even",
+    "equity-calculator": "Home Equity Calculator: Usable Equity",
+    "investment-property-calculator": "Investment Property Calculator: Yield and Cash Flow",
+    "construction-interest-calculator": "Construction Loan Interest Calculator",
+    "asset-finance-calculator": "Asset and Equipment Finance Calculator",
+    "commercial-serviceability-calculator": "Commercial Loan Serviceability Calculator: ICR and DSCR",
+}
+
+# Under each calculator: how to read the result, and the pages that go with it.
+EXPLAIN = {
+    "borrowing-power-calculator": ([
+        ("What moves the result", ["Income and existing debts do most of the work. Credit cards count at their full limit, even with nothing owing, so closing a card you do not use can lift the figure.",
+                                   "Repayments are tested at your assumed rate plus 3 percentage points. That is why the result is lower than a repayment calculator alone would suggest."]),
+        ("Why a lender may differ", ["Each lender treats overtime, bonuses, rent and self-employed income in its own way, and applies its own minimum living costs. Two lenders can reach different figures for the same household."])],
+        ["debt-to-income-limits", "home-loans", "self-employed-home-loans"]),
+    "stamp-duty-calculator": ([
+        ("What you are working out", ["Transfer duty, commonly called stamp duty, is a state or territory tax on the purchase. It is normally paid from your own funds, so it sits on top of the deposit.",
+                                      "Funds to complete adds the deposit, the duty and your own estimate of legal and inspection costs."]),
+        ("If you are a first home buyer", ["The result does not include first home buyer concessions, which can reduce duty or remove it. The rules, price limits and dates are set by each state."])],
+        ["first-home-buyers", "lenders-mortgage-insurance", "home-loans"]),
+    "repayment-calculator": ([
+        ("Principal and interest, or interest only", ["With principal and interest, each repayment reduces the debt. With interest only, repayments are lower at first, but the balance does not fall and repayments rise when the period ends."]),
+        ("Term and frequency", ["A longer term lowers each repayment and raises the total interest. Try the same loan over 25 and 30 years to see the difference.",
+                                "The weekly and fortnightly figures here are worked out for that frequency. Some lenders halve or quarter the monthly repayment instead, which pays the loan off sooner."])],
+        ["home-loans", "refinancing", "borrowing-power-calculator"]),
+    "extra-repayments-calculator": ([
+        ("Extra repayments or an offset", ["Both reduce the balance on which interest is charged. Money in an offset account stays in your account. Money paid into the loan may be available through redraw, on the lender's terms."]),
+        ("Check the loan first", ["Fixed-rate loans often limit extra repayments, and not every loan has a full offset. An offset may also come with a higher rate or an annual fee, so compare the saving with the cost."])],
+        ["refinancing", "cost-of-refinancing", "home-loans"]),
+    "refinance-calculator": ([
+        ("Read the break-even first", ["The break-even is how long the lower repayment takes to recover the cost of moving. If you may sell or refinance again before then, switching is unlikely to be worthwhile."]),
+        ("Compare on the same term", ["This calculator keeps the remaining term the same for both loans. Restarting at 30 years would show a lower repayment and could still cost more in total."])],
+        ["cost-of-refinancing", "refinancing", "cross-collateralisation"]),
+    "equity-calculator": ([
+        ("Equity and usable equity", ["Equity is the property's value less what you owe. Usable equity is the part a lender may let you borrow against, which depends on the lending ratio."]),
+        ("What a lender will also check", ["The lender relies on its own valuation, and you must be able to afford the larger loan. Above 80% of the value, lenders mortgage insurance usually applies."])],
+        ["cross-collateralisation", "investment-lending", "lenders-mortgage-insurance"]),
+    "investment-property-calculator": ([
+        ("Gross and net yield", ["Gross yield is a year of rent divided by the price. Net yield takes off vacancy and running costs, so it is the more useful figure when comparing properties."]),
+        ("What cash flow shows", ["A negative result means the property would need money from your other income each year. A lender will want to see that you can meet that and still pass its assessment."])],
+        ["investment-lending", "debt-to-income-limits", "equity-calculator"]),
+    "construction-interest-calculator": ([
+        ("Why the interest grows", ["Interest is charged only on what has been drawn. It starts with the land and rises as each stage of the build is paid, so the final months cost the most."]),
+        ("Allow for overlap and delay", ["Many people pay rent or another loan during a build. Try a longer build time to see what a delay would add."])],
+        ["construction-loan-progress-payments", "construction-finance", "development-finance"]),
+    "asset-finance-calculator": ([
+        ("What a balloon does", ["A balloon leaves part of the debt to the end, which lowers each repayment and increases the total interest. When it falls due, you pay it, refinance it or sell the asset."]),
+        ("Match the term to the asset", ["A term longer than the asset's working life can leave you repaying something you have already replaced. Your accountant can advise on GST and depreciation."])],
+        ["asset-finance", "tradie-vehicle-equipment-finance", "commercial-lending"]),
+    "commercial-serviceability-calculator": ([
+        ("ICR and DSCR", ["The interest cover ratio (ICR) compares income with interest only. The debt service cover ratio (DSCR) compares income with principal and interest. A result of 1.5 means income is one and a half times the repayments."]),
+        ("If cover is short", ["A smaller loan, a longer term, more income or additional security can each change the answer. Lenders also look at the lease, the tenant and the property."])],
+        ["commercial-lending", "private-lending", "smsf-lending"]),
+}

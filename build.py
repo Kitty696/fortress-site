@@ -5,11 +5,11 @@
   python3 build.py          a preview copy, into ./dist (links end in .html so it opens anywhere)
   python3 build.py --cards  redraw the link-preview images in src/assets/og (needs Chrome and Playwright)
 """
-import html, json, os, re, shutil, sys
+import hashlib, html, json, os, re, shutil, sys
 sys.dont_write_bytecode = True
 from content import SERVICES, STEPS, USPS, VALUES, FAQ_GROUPS, HOME_FAQS
-from calcs import CALCS, GROUPS
-from more import SPECIALIST, LOCATIONS, GUIDES, TITLES, PHOTOS, CHECKED
+from calcs import CALCS, GROUPS, CALC_TITLES, EXPLAIN
+from more import SPECIALIST, LOCATIONS, GUIDES, TITLES, PHOTOS, CHECKED, HEADINGS, IN_SHORT
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PRETTY = "--site" in sys.argv
@@ -22,7 +22,6 @@ EMAIL = "enquiries@fortressfinances.com"
 BOOK = "https://calendly.com/enquiries-fortressfinances/30min"
 ENTITY, ABN = "Fortress Finances Brokerage Pty Ltd", "79 700 380 310"
 CRN, ACL, LICENSEE = "570448", "377517", "Vault Mortgage Corporation Pty Ltd"
-AFCA_NO = "116286"
 ADDR1, ADDR2 = "Level 21, 207 Kent Street", "Sydney NSW 2000"
 HOURS = "Monday to Friday, 8.30am to 6.00pm, Sydney time"
 FORM_ACTION, FORM_KEY = "https://api.web3forms.com/submit", "7f586144-2dd0-4545-b619-20526eaa7a7d"
@@ -56,7 +55,7 @@ STITCH = '<span class="stitch" aria-hidden="true"></span>'
 EMBED = BOOK + "?embed_domain=fortressfinances.com&embed_type=Inline&background_color=faf7ee&text_color=0e1a35&primary_color=1f3d2e"
 BOOK_ATTR = 'href="book.html" data-book'
 
-NAV = [("approach.html", "Approach"), ("calculators.html", "Calculators"), ("about.html", "About"), ("faq.html", "Questions"), ("contact.html", "Contact")]
+NAV = [("approach.html", "Approach"), ("calculators.html", "Calculators"), ("guides.html", "Guides"), ("about.html", "About"), ("faq.html", "Questions"), ("contact.html", "Contact")]
 
 
 def calendar(page=False):
@@ -89,9 +88,27 @@ HEADERS = """/*
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
 
+/css/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/*
+  Cache-Control: public, max-age=31536000, immutable
+
 /assets/*
   Cache-Control: public, max-age=604800
 """
+
+
+def version():
+    """Changes whenever the styles or scripts do, so browsers can keep each version for a year."""
+    h = hashlib.md5()
+    for f in ("site.css", "site.js", "calc.js"):
+        with open(os.path.join(SRC, f), "rb") as fh:
+            h.update(fh.read())
+    return h.hexdigest()[:8]
+
+
+V = version()
 
 
 def cur(href, current):
@@ -102,6 +119,7 @@ def nav(current, label):
     items = "".join(
         f'<a href="{s["slug"]}.html"{cur(s["slug"] + ".html", current)}>{t(s["short"])}<small>{t(s["menu"])}</small></a>' for s in SERVICES
     )
+    special = "".join(f'<a href="{s["slug"]}.html"{cur(s["slug"] + ".html", current)}>{t(s["short"])}</a>' for s in SPECIALIST)
     lending_cur = ' aria-current="true"' if current in LENDING_PAGES else ""
     rest = "".join(f'<li><a href="{h}"{cur(h, current)}>{n}</a></li>' for h, n in NAV)
     return f'''<nav class="nav" aria-label="{label}">
@@ -110,6 +128,7 @@ def nav(current, label):
           <button type="button" aria-expanded="false" aria-haspopup="true"{lending_cur}>Lending {CARET}</button>
           <div class="drop__panel">
             <div class="drop__grid">{items}</div>
+            <div class="drop__more">{special}</div>
             <a class="drop__all" href="lending.html">All lending</a>
           </div>
         </li>
@@ -137,7 +156,7 @@ def masthead(current):
 
 def chrome(current):
     """Condensed bar, floating booking bar and small-screen menu."""
-    subs = "".join(f'<a href="{s["slug"]}.html">{t(s["short"])}</a>' for s in SERVICES)
+    subs = "".join(f'<a href="{s["slug"]}.html">{t(s["short"])}</a>' for s in SERVICES + SPECIALIST)
     rest = "".join(f'<li><a href="{h}">{n}</a></li>' for h, n in NAV)
     return f'''<div class="dock on-dark" inert>
   <div class="wrap dock__in">
@@ -162,7 +181,6 @@ def chrome(current):
     <nav aria-label="Menu">
       <ul>
         <li><a href="lending.html">Lending</a><div class="sub">{subs}</div></li>
-        <li><a href="guides.html">Guides</a></li>
         {rest}
       </ul>
     </nav>
@@ -191,7 +209,7 @@ def footer():
     lending = "".join(f'<li><a href="{s["slug"]}.html">{t(s["short"])}</a></li>' for s in SERVICES)
     special = "".join(f'<li><a href="{s["slug"]}.html">{t(s["short"])}</a></li>' for s in SPECIALIST)
     places = "".join(f'<li><a href="{s["slug"]}.html">{t(s["short"])}</a></li>' for s in LOCATIONS)
-    firm = "".join(f'<li><a href="{h}">{n}</a></li>' for h, n in NAV) + '<li><a href="guides.html">Guides</a></li>' + '<li><a href="book.html">Book a consultation</a></li><li><a href="https://partners.fortressfinances.com/">Partner login</a></li>'
+    firm = "".join(f'<li><a href="{h}">{n}</a></li>' for h, n in NAV) + '<li><a href="book.html">Book a consultation</a></li><li><a href="https://partners.fortressfinances.com/">Partner login</a></li>'
     return f'''<footer class="footer on-dark">
   <div class="wrap">
     <div class="footer__top">
@@ -247,7 +265,7 @@ def photo(name, cls="shot", eager=True):
     """A brand photograph in two sizes."""
     load = 'fetchpriority="high"' if eager else 'loading="lazy"'
     sizes = "(max-width: 900px) calc(100vw - 48px), 460px"
-    return f'''<figure class="{cls}"><img src="assets/photo/{name}-640.webp" srcset="assets/photo/{name}-640.webp 640w, assets/photo/{name}-1200.webp 1200w" sizes="{sizes}" width="1200" height="800" alt="{html.escape(PHOTOS[name])}" {load} decoding="async"></figure>'''
+    return f'''<figure class="{cls}"><img src="assets/photo/{name}-640.webp" srcset="assets/photo/{name}-640.webp 640w, assets/photo/{name}-900.webp 900w, assets/photo/{name}-1200.webp 1200w" sizes="{sizes}" width="1200" height="800" alt="{html.escape(PHOTOS[name])}" {load} decoding="async"></figure>'''
 
 
 def phero(crumbs, h1, lede, actions=True, enquiry=None, image=None):
@@ -447,8 +465,9 @@ def page(slug, title, desc, top, body, current=None, extra_head="", robots=None,
 <link rel="icon" href="assets/favicon-96.png" type="image/png" sizes="96x96">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preload" href="fonts/cormorant-garamond-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/cormorant-garamond-latin-wght-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/site.css?v={V}">
 {extra_head}
 </head>
 <body>
@@ -466,7 +485,7 @@ def page(slug, title, desc, top, body, current=None, extra_head="", robots=None,
 </main>
 
 {footer()}
-<script src="js/site.js" defer></script>{scripts}
+<script src="js/site.js?v={V}" defer></script>{scripts}
 </body>
 </html>
 '''
@@ -663,8 +682,7 @@ def build_home():
   <div class="wrap">
     <div class="hero__grid">
       <div>
-        <p class="eyebrow">Mortgage brokers &middot; Sydney</p>
-        <h1>Capital, structured <span class="rot" aria-hidden="true">{rot_html}</span><span class="sr-only">for investors, SMSF trustees, builders, business owners and home buyers.</span></h1>
+        <h1><span class="eyebrow">Mortgage brokers &middot; Sydney</span> Capital, structured <span class="rot" aria-hidden="true">{rot_html}</span><span class="sr-only">for investors, SMSF trustees, builders, business owners and home buyers.</span></h1>
         {STITCH}
         <p class="lede">We structure residential, construction, SMSF and commercial lending for clients whose requirements sit beyond conventional parameters.</p>
         <div class="actions hero__actions">
@@ -680,7 +698,7 @@ def build_home():
       <ul aria-label="Licensing and membership">
         <li>Credit Representative {CRN}</li>
         <li>Authorised under Australian Credit Licence {ACL}</li>
-        <li>Panel of 65+ lenders</li>
+        <li>Bank and non-bank lenders</li>
         <li>Member of AFCA</li>
       </ul>
     </div>
@@ -834,7 +852,7 @@ def build_home():
         "telephone": TEL, "email": EMAIL,
         "address": {"@type": "PostalAddress", "streetAddress": ADDR1, "addressLocality": "Sydney", "addressRegion": "NSW", "postalCode": "2000", "addressCountry": "AU"},
         "areaServed": "AU", "openingHours": "Mo-Fr 08:30-18:00",
-        "founder": {"@type": "Person", "name": "Evan Misra", "jobTitle": "Managing Director"},
+        "founder": {"@type": "Person", "@id": SITE + "/about.html#evan-misra", "name": "Evan Misra", "jobTitle": "Managing Director"},
     })
     page("index", "Mortgage Brokers Sydney | Fortress Finances",
          f"Sydney mortgage brokers structuring investment, construction, SMSF, refinance, home, commercial and asset finance. Credit Representative {CRN}.",
@@ -877,7 +895,7 @@ def build_lending():
       </div>'''
     usps = "".join(f'<div class="card"><h3>{t(a)}</h3>{STITCH}<p>{t(b)}</p></div>' for a, b in USPS)
     crumbs = [(None, "Lending")]
-    top = phero(crumbs, "What we structure.", "Seven kinds of lending, each analysed against the whole position: entities, security, serviceability and exit.")
+    top = phero(crumbs, "Home, investment and business lending.", "Seven kinds of lending, each analysed against the whole position: entities, security, serviceability and exit.")
     body = f'''<section class="section">
   <div class="wrap">
     <div class="head">
@@ -942,7 +960,7 @@ SERVICE_CALC = {
 def build_service(s):
     parent = BY_SLUG[s["parent"]] if s.get("parent") else None
     crumbs = [("lending.html", "Lending")] + ([(parent["slug"] + ".html", parent["name"])] if parent else []) + [(None, s["name"])]
-    top = phero(crumbs, s["name"], s["lede"], enquiry=s["enquiry"], image=s["slug"] if s["slug"] in PHOTOS else None)
+    top = phero(crumbs, HEADINGS.get(s["slug"], s["name"]), s["lede"], enquiry=s["enquiry"], image=s["slug"] if s["slug"] in PHOTOS else None)
     intro = "".join(f"<p>{t(p)}</p>" for p in s["intro"])
     scen = "".join(f'<div class="card"><h3>{t(a)}</h3><p>{t(b)}</p></div>' for a, b in s["scenarios"])
     rows = "".join(f"<div><dt>{t(a)}</dt><dd>{t(b)}</dd></div>" for a, b in s["considerations"])
@@ -1108,16 +1126,26 @@ REGION = {"mortgage-broker-perth": "Western Australia", "mortgage-broker-adelaid
 
 def build_location(p):
     crumbs = [("lending.html", "Lending"), (None, p["name"])]
-    top = phero(crumbs, p["h1"], p["lede"], image=p["slug"])
+    top = phero(crumbs, HEADINGS[p["slug"]], p["lede"], image=p["slug"])
     intro = f'''<div class="block"><p class="eyebrow">Overview</p><div class="prose" style="font-size:17px">{"".join(f"<p>{t(x)}</p>" for x in p["intro"])}</div></div>'''
     body = article_body(p["sections"], p["faqs"], p["sources"], talk_card("Discuss your position") + tool_card(p["calc"]), p["related"], "Related lending", intro)
     page(p["slug"], seo_title(p["title"]), p["meta"], top, body,
          extra_head="\n".join([crumbs_ld(crumbs, p["slug"]), service_ld("Mortgage broking", p["meta"], p["slug"], REGION[p["slug"]]), faq_ld(p["faqs"])]))
 
 
+def in_short(g):
+    pts = "".join(f"<li>{t(x)}</li>" for x in IN_SHORT[g["slug"]])
+    return f'''<div class="readbar" aria-hidden="true"></div>
+      <div class="block short">
+        <h2>In short</h2>
+        <ul class="ticks">{pts}</ul>
+        <p class="meta">Published by <a href="about.html">Fortress Finances</a>. Updated <time datetime="{UPDATED}">{CHECKED}</time>. General information only.</p>
+      </div>'''
+
+
 def build_guides():
     crumbs = [(None, "Guides")]
-    top = phero(crumbs, "Lending, explained.", "Short, plain guides to the parts of a loan that are easiest to misread.", actions=False, image="guides")
+    top = phero(crumbs, "Home loan and lending guides.", "Short, plain guides to the parts of a loan that are easiest to misread.", actions=False, image="guides")
     body = f'''<section class="section">
   <div class="wrap">
     <div class="head">
@@ -1136,8 +1164,8 @@ def build_guides():
          top, body, extra_head=crumbs_ld(crumbs, "guides"))
     for g in GUIDES:
         crumbs = [("guides.html", "Guides"), (None, g["name"])]
-        top = phero(crumbs, g["name"], g["lede"], actions=False, image=g["image"])
-        body = article_body(g["sections"], g["faqs"], g.get("sources"), talk_card("Apply this to your own position"), g["related"], "Related")
+        top = phero(crumbs, HEADINGS.get(g["slug"], g["name"]), g["lede"], actions=False, image=g["image"])
+        body = article_body(g["sections"], g["faqs"], g.get("sources"), talk_card("Apply this to your own position"), g["related"], "Related", in_short(g))
         article = jsonld({"@context": "https://schema.org", "@type": "Article", "headline": g["title"], "description": g["meta"],
                           "mainEntityOfPage": f"{SITE}/{g['slug']}.html", "image": f"{SITE}/assets/og/{g['slug']}.jpg",
                           "datePublished": UPDATED, "dateModified": UPDATED, "inLanguage": "en-AU",
@@ -1149,7 +1177,7 @@ def build_guides():
 
 def build_approach():
     crumbs = [(None, "Approach")]
-    top = phero(crumbs, "How an engagement runs.", "Four stages, each documented, so you know what has been recommended and why.")
+    top = phero(crumbs, "How our mortgage broking works.", "Four stages, each documented, so you know what has been recommended and why.")
     rows = "".join(f'''<li>
         <span class="label">Stage {i:02d}</span>
         <div><h3>{t(n)}</h3>{STITCH}<p>{t(detail)}</p></div>
@@ -1220,7 +1248,7 @@ def calc_card(c):
 def build_calculators():
     """The calculators page (a card for each one), then a page for each calculator."""
     crumbs = [(None, "Calculators")]
-    top = phero(crumbs, "Indicative figures, before we speak.", "Ten calculators for an early view of your position. Each states its assumptions, and none replaces a lender's assessment.", actions=False)
+    top = phero(crumbs, "Home loan and property calculators.", "Ten calculators for an early view of your position. Each states its assumptions, and none replaces a lender's assessment.", actions=False)
     sections = ""
     for n, (gid, title, sub) in enumerate(GROUPS):
         group = [c for c in CALCS if c["group"] == gid]
@@ -1252,15 +1280,17 @@ def build_calculators():
 
     for c in CALCS:
         crumbs = [("calculators.html", "Calculators"), (None, c["name"])]
-        top = phero(crumbs, c["h1"], c["lede"], actions=False)
+        top = phero(crumbs, CALC_TITLES[c["slug"]].split(":")[0].split(" by ")[0].capitalize(), c["h1"] + " " + c["lede"], actions=False)
         if c["slug"] == "equity-calculator":
             panel, terms, scripts = f'<div class="calc__panel" style="margin-top:0">{calc_equity()}</div>', CALC_TERMS_GEN + CALC_TERMS_EQ, ""
         elif c["slug"] == "repayment-calculator":
             panel, terms, scripts = f'<div class="calc__panel" style="margin-top:0">{calc_repay()}</div>', CALC_TERMS_GEN + CALC_TERMS_RP, ""
         else:
             panel, terms = c["html"], CALC_TERMS_GEN + "".join(f"<p>{x}</p>" for x in c["terms"])
-            scripts = '\n<script src="js/calc.js" defer></script>'
+            scripts = f'\n<script src="js/calc.js?v={V}" defer></script>'
         others = "".join(f'<li><a class="link" href="{o["slug"]}.html">{t(o["name"])}</a></li>' for o in CALCS if o is not c)
+        notes, links = EXPLAIN[c["slug"]]
+        explain = "".join(f'''<div class="block"><h2>{t(h)}</h2><div class="prose">{"".join(f"<p>{t(x)}</p>" for x in ps)}</div></div>''' for h, ps in notes)
         body = f'''<section class="section calc on-dark" style="padding-top:clamp(40px,5vw,64px)">
   <div class="wrap">
     {panel}
@@ -1268,7 +1298,14 @@ def build_calculators():
   </div>
 </section>
 
-<section class="section section--tight">
+<section class="section" aria-label="How to read the result">
+  <div class="wrap">
+    <div class="explain">{explain}</div>
+    <div class="cards">{"".join(any_card(x) for x in links)}</div>
+  </div>
+</section>
+
+<section class="section section--paper section--tight">
   <div class="wrap">
     <p class="eyebrow">Other calculators</p>
     <ul class="toollinks">{others}</ul>
@@ -1276,13 +1313,13 @@ def build_calculators():
 </section>
 
 {closing()}'''
-        page(c["slug"], f'{c["name"]} calculator | Fortress Finances', c["meta"], top, body, current="calculators.html",
+        page(c["slug"], seo_title(CALC_TITLES[c["slug"]]), c["meta"], top, body, current="calculators.html",
              extra_head=crumbs_ld(crumbs, c["slug"]), scripts=scripts)
 
 
 def build_about():
     crumbs = [(None, "About")]
-    top = phero(crumbs, "Built once. Built well.", "For clients operating at the limit of conventional lending, finance is an architectural problem. Capital must be structured. Risk must be positioned. Time must be respected.", image="about")
+    top = phero(crumbs, "About Fortress Finances.", "Built once. Built well. For clients operating at the limit of conventional lending, finance is an architectural problem. Capital must be structured. Risk must be positioned. Time must be respected.", image="about")
     values = "".join(f'<div><dt><img src="assets/submark.svg" width="30" height="30" alt="">{t(a)}</dt><dd>{t(b)}</dd></div>' for a, b in VALUES)
     body = f'''<section class="section">
   <div class="wrap">
@@ -1317,7 +1354,7 @@ def build_about():
         <div><dt>Company</dt><dd>{ENTITY}, ABN {ABN}</dd></div>
         <div><dt>Credit representative</dt><dd>Credit Representative {CRN}, authorised under Australian Credit Licence {ACL}</dd></div>
         <div><dt>Licensee</dt><dd>{LICENSEE}</dd></div>
-        <div><dt>Dispute resolution</dt><dd>Member of the Australian Financial Complaints Authority, member number {AFCA_NO}. See <a class="textlink" href="complaints.html">Complaints</a>.</dd></div>
+        <div><dt>Dispute resolution</dt><dd>Member of the Australian Financial Complaints Authority. See <a class="textlink" href="complaints.html">Complaints</a>.</dd></div>
         <div><dt>Disclosure</dt><dd>Our <a class="textlink" href="credit-guide.html">Credit Guide</a> sets out our commissions, our lenders and how we handle complaints.</dd></div>
       </dl>
     </div>
@@ -1336,12 +1373,16 @@ def build_about():
 {closing()}'''
     page("about", "About Our Sydney Mortgage Brokerage | Fortress Finances",
          "Fortress Finances is a Sydney mortgage brokerage led by Evan Misra, founded for lending that needs structure: SMSF, construction and multi-entity portfolios.",
-         top, body, extra_head=crumbs_ld(crumbs, "about"))
+         top, body, extra_head=crumbs_ld(crumbs, "about") + "\n" + jsonld(PERSON))
+
+
+PERSON = {"@context": "https://schema.org", "@type": "Person", "@id": SITE + "/about.html#evan-misra", "name": "Evan Misra", "jobTitle": "Managing Director",
+          "url": SITE + "/about.html", "worksFor": {"@id": ORG_ID}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "University of Sydney"}}
 
 
 def build_faq():
     crumbs = [(None, "Questions")]
-    top = phero(crumbs, "Questions clients ask first.", "How we are paid, which lenders we use, what we need from you and how long it takes.", actions=False)
+    top = phero(crumbs, "Mortgage broker questions, answered.", "How we are paid, which lenders we use, what we need from you and how long it takes.", actions=False)
     groups = "".join(f'<div class="faq__group"><h2>{t(g)}</h2><div class="faq__list">{faq_items(items)}</div></div>' for g, items in FAQ_GROUPS)
     body = f'''<section class="section">
   <div class="wrap split">
@@ -1367,7 +1408,7 @@ def build_faq():
 
 def build_contact():
     crumbs = [(None, "Contact")]
-    top = phero(crumbs, "Begin with a conversation.", "Tell us what you are looking to finance. We reply within one business day, and the first consultation carries no obligation.", actions=False)
+    top = phero(crumbs, "Contact our Sydney mortgage brokers.", "Tell us what you are looking to finance. We reply within one business day, and the first consultation carries no obligation.", actions=False)
     opts = "".join(f"<option>{t(s['enquiry'])}</option>" for s in SERVICES)
     body = f'''<section class="section">
   <div class="wrap contact__grid">
@@ -1441,7 +1482,7 @@ def build_contact():
     </form>
   </div>
 </section>'''
-    page("contact", "Contact | Fortress Finances",
+    page("contact", "Contact Our Sydney Mortgage Brokers | Fortress Finances",
          f"Call {PHONE}, email {EMAIL} or send an enquiry to Fortress Finances, Sydney mortgage brokers. We reply within one business day.",
          top, body, extra_head=crumbs_ld(crumbs, "contact"))
 
@@ -1471,7 +1512,7 @@ def build_book():
     </div>
   </div>
 </section>'''
-    page("book", "Book a consultation | Fortress Finances",
+    page("book", "Book a Mortgage Broker Consultation | Fortress Finances",
          "Book a 30-minute consultation with Fortress Finances, Sydney mortgage brokers, by phone or video.",
          top, body, extra_head=crumbs_ld(crumbs, "book"))
 
@@ -1538,7 +1579,7 @@ def build_legal():
       <h2>2. What we do</h2>
       <p>We acknowledge complaints within one business day and aim to resolve them within 30 days. If we need longer, we tell you why and when to expect a response.</p>
       <h2>3. If you are not satisfied</h2>
-      <p>You may refer the matter to the Australian Financial Complaints Authority (AFCA). We are a member, number {AFCA_NO}. AFCA&rsquo;s service is provided to consumers at no cost.</p>
+      <p>You may refer the matter to the Australian Financial Complaints Authority (AFCA). We are a member. AFCA&rsquo;s service is provided to consumers at no cost.</p>
       <ul>
         <li>Website: <a href="https://www.afca.org.au" target="_blank" rel="noopener">afca.org.au</a></li>
         <li>Telephone: 1800 931 678</li>
