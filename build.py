@@ -72,7 +72,7 @@ HEADERS = """/*
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.web3forms.com https://cloudflareinsights.com; frame-src https://calendly.com; form-action 'self' https://api.web3forms.com; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://us-assets.i.posthog.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.web3forms.com https://cloudflareinsights.com https://us.i.posthog.com https://us-assets.i.posthog.com; frame-src https://calendly.com; form-action 'self' https://api.web3forms.com; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; upgrade-insecure-requests
 
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
@@ -404,6 +404,7 @@ def page(slug, title, desc, top, body, current=None, extra_head="", robots=None)
 
 {footer()}
 <script src="js/site.js" defer></script>
+<script src="js/visits.js" defer></script>
 </body>
 </html>
 '''
@@ -1202,6 +1203,7 @@ def build_legal():
         <li>Details of the property, the entities involved and your lending objectives.</li>
         <li>Tax file numbers only where a lender requires them and the law permits.</li>
         <li>What you send through this website&rsquo;s enquiry form and booking calendar.</li>
+        <li>Statistics about visits to this website: the pages viewed, the links and buttons pressed, the site you came from and your type of device. We count these with PostHog, which stores them in the United States. It uses no cookies, does not keep your IP address and does not identify you.</li>
       </ul>
       <h2>How we collect it</h2>
       <p>We collect information from you directly, by form, phone, email and in meetings. With your consent we also collect it from your accountant, employer, lenders and credit reporting bodies.</p>
@@ -1291,6 +1293,7 @@ def main():
     shutil.copytree(os.path.join(SRC, "fonts"), os.path.join(OUT, "fonts"))
     shutil.copy(os.path.join(SRC, "site.css"), os.path.join(OUT, "css", "site.css"))
     shutil.copy(os.path.join(SRC, "site.js"), os.path.join(OUT, "js", "site.js"))
+    shutil.copy(os.path.join(SRC, "visits.js"), os.path.join(OUT, "js", "visits.js"))
     shutil.copy(os.path.join(SRC, "favicon.ico"), os.path.join(OUT, "favicon.ico"))
     build_home()
     build_lending()
