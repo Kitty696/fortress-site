@@ -11,6 +11,7 @@ The website for fortressfinances.com: 19 static pages, no framework and no build
 | `build.py` | The page templates and the business details (phone, email, address, licence numbers, Calendly link). |
 | `wrangler.jsonc` | Cloudflare's settings for the site. |
 | `src/site.css`, `src/site.js` | Styling and behaviour. |
+| `src/visits.js` | Visit counting (PostHog). |
 | `src/assets/`, `src/fonts/` | Logos, brand elements and the three brand typefaces. |
 
 ## Cloudflare settings
@@ -41,7 +42,8 @@ When a page is shared (Messages, WhatsApp, LinkedIn, Facebook, X, Slack), the ca
 
 - **Enquiry form** posts to Web3Forms (`FORM_KEY` in `build.py`).
 - **Booking** embeds the Calendly event set in `BOOK` in `build.py`.
-- `site/_headers` sets the security headers, including the content security policy that allows those two services. A new embed or script from another host has to be added there.
+- **Visit counting** is PostHog, set up in `src/visits.js`: no cookies, nothing from the form or calculators, no recordings.
+- `site/_headers` sets the security headers, including the content security policy that allows those services. A new embed or script from another host has to be added there.
 
 ## Before launch
 
