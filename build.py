@@ -7,7 +7,7 @@
 """
 import html, json, os, re, shutil, sys
 sys.dont_write_bytecode = True
-from content import SERVICES, STEPS, USPS, VALUES, FAQ_GROUPS, HOME_FAQS
+from content import SERVICES, STEPS, USPS, VALUES, FAQ_GROUPS, HOME_FAQS, CHAT_TOPICS
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PRETTY = "--site" in sys.argv
@@ -409,6 +409,8 @@ def page(slug, title, desc, top, body, current=None, extra_head="", robots=None)
 
 {footer()}
 <script src="js/site.js" defer></script>
+<script src="js/lead-chat.js" defer></script>
+<script src="js/chat-setup.js" defer></script>
 <script src="js/visits.js" defer></script>
 </body>
 </html>
@@ -1139,7 +1141,7 @@ def build_contact():
         <input id="f-consent" name="consent" type="checkbox" value="Agreed" required>
         <span>I agree to be contacted about this enquiry and have read the collection notice below.</span>
       </label>
-      <p class="collect field--full">{ENTITY} collects this information to respond to your enquiry and, if you proceed, to provide credit assistance. We may share it with lenders, our licensee {LICENSEE} and service providers involved in your application. Our <a href="privacy-policy.html">Privacy Policy</a> explains how to access or correct your information.</p>
+      <p class="collect field--full">{COLLECT} Our <a href="privacy-policy.html">Privacy Policy</a> explains how to access or correct your information.</p>
       <div class="form__foot field--full">
         <button class="btn" type="submit" id="f-submit">Send enquiry</button>
         <p class="status" id="f-status" role="status" aria-live="polite"></p>
@@ -1207,7 +1209,7 @@ def build_legal():
         <li>Credit-related information, including existing facilities and repayment history.</li>
         <li>Details of the property, the entities involved and your lending objectives.</li>
         <li>Tax file numbers only where a lender requires them and the law permits.</li>
-        <li>What you send through this website&rsquo;s enquiry form and booking calendar.</li>
+        <li>What you send through this website&rsquo;s enquiry form, chat and booking calendar.</li>
         <li>Statistics about visits to this website: the pages viewed, the links and buttons pressed, the site you came from and your type of device. We count these with PostHog, which stores them in the United States. It uses no cookies, does not keep your IP address and does not identify you.</li>
       </ul>
       <h2>How we collect it</h2>
@@ -1286,6 +1288,22 @@ def build_404():
     page("404", "Page not found | Fortress Finances", "Page not found.", top, body, current="404.html", robots="noindex")
 
 
+COLLECT = f"{ENTITY} collects this information to respond to your enquiry and, if you proceed, to provide credit assistance. We may share it with lenders, our licensee {LICENSEE} and service providers involved in your application."
+
+
+def build_chat():
+    """The guided chat: its answers are the FAQ answers, so they can't drift apart."""
+    answers = {q: a for _, items in FAQ_GROUPS for q, a in items}
+    data = {"phone": PHONE, "tel": TEL, "email": EMAIL, "book": BOOK, "action": FORM_ACTION, "key": FORM_KEY, "notice": COLLECT,
+            "privacy": "/privacy-policy" if PRETTY else "privacy-policy.html", "types": [s["enquiry"] for s in SERVICES],
+            "topics": [{"q": q, "k": k, "a": answers[q]} for q, k in CHAT_TOPICS]}
+    with open(os.path.join(SRC, "chat-setup.js"), encoding="utf-8") as f:
+        setup = f.read().replace("__DATA__;", json.dumps(data, ensure_ascii=False) + ";")
+    with open(os.path.join(OUT, "js", "chat-setup.js"), "w", encoding="utf-8") as f:
+        f.write(setup)
+    shutil.copy(os.path.join(SRC, "lead-chat.js"), os.path.join(OUT, "js", "lead-chat.js"))
+
+
 def main():
     if "--cards" in sys.argv:
         build_cards()
@@ -1299,6 +1317,7 @@ def main():
     shutil.copy(os.path.join(SRC, "site.css"), os.path.join(OUT, "css", "site.css"))
     shutil.copy(os.path.join(SRC, "site.js"), os.path.join(OUT, "js", "site.js"))
     shutil.copy(os.path.join(SRC, "visits.js"), os.path.join(OUT, "js", "visits.js"))
+    build_chat()
     shutil.copy(os.path.join(SRC, "favicon.ico"), os.path.join(OUT, "favicon.ico"))
     build_home()
     build_lending()
