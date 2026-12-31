@@ -372,3 +372,19 @@ FAQ_GROUPS = [
 ]
 
 HOME_FAQS = [FAQ_GROUPS[0][1][0], FAQ_GROUPS[0][1][1], FAQ_GROUPS[1][1][0], FAQ_GROUPS[2][1][0]]
+
+# ---------------------------------------------------------------- the guided chat
+# Each entry is a question from FAQ_GROUPS above and the words that lead to it when someone types instead of tapping.
+# The answers come from FAQ_GROUPS, so there is one place to change them. The chat has no AI and only gives these answers.
+CHAT_TOPICS = [
+    ("How is Fortress Finances paid?", "paid|cost|fees?|charge|commission|free|price"),
+    ("What do you need from me to begin?", "documents?|paperwork|payslips?|need from|begin|start|checklist|bring"),
+    ("How long does an application take?", "how long|time|weeks|quick|fast|settle"),
+    ("Which lenders do you work with?", "lenders?|banks?|panel"),
+    ("What if my situation does not fit standard bank policy?", "self.?employed|declined|rejected|bad credit|abn|low doc|non.?standard|private lend|policy"),
+    ("Will an application affect my credit file?", "credit (file|score|history|check)|enquiry on"),
+    ("Is a pre-approval a commitment from the lender?", "pre.?approv"),
+    ("What is lenders mortgage insurance?", "lmi|mortgage insurance|deposit|80%|20%"),
+    ("Do you act for clients outside Sydney?", "outside|melbourne|brisbane|perth|adelaide|interstate|australia|where|regional"),
+    ("Do you advise on setting up an SMSF or choosing a property?", "smsf|super|which property|trust"),
+]

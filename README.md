@@ -11,6 +11,7 @@ The website for fortressfinances.com: 19 static pages, no framework and no build
 | `build.py` | The page templates and the business details (phone, email, address, licence numbers, Calendly link). |
 | `wrangler.jsonc` | Cloudflare's settings for the site. |
 | `src/site.css`, `src/site.js` | Styling and behaviour. |
+| `src/lead-chat.js`, `src/chat-setup.js` | The guided chat. Its answers are `FAQ_GROUPS` in `content.py`; which ones it offers is `CHAT_TOPICS`. Its questions and look are in `chat-setup.js`. |
 | `src/visits.js` | Visit counting (PostHog). |
 | `src/assets/`, `src/fonts/` | Logos, brand elements and the three brand typefaces. |
 
