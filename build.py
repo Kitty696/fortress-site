@@ -341,7 +341,12 @@ REDIRECTS = """/services /lending 301
 /calculators/* /calculators 301
 /resources/loan-calculator /calculators 301
 /security-privacy /privacy-policy 301
+# Google's ownership file, served at its .html address without a hop. Leave it: Search Console re-checks it.
+/google8741f1aed57f713a.html /google8741f1aed57f713a 200
 """
+
+# Proves to Google Search Console that this site is ours. Not a secret.
+GOOGLE_FILE = "google8741f1aed57f713a.html"
 
 PAGES = []
 
@@ -1313,6 +1318,8 @@ def main():
     with open(os.path.join(OUT, "robots.txt"), "w") as f:
         f.write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
     if PRETTY:
+        with open(os.path.join(OUT, GOOGLE_FILE), "w") as f:
+            f.write(f"google-site-verification: {GOOGLE_FILE}\n")
         with open(os.path.join(OUT, "_headers"), "w") as f:
             f.write(HEADERS)
         with open(os.path.join(OUT, "_redirects"), "w") as f:
